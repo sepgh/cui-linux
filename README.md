@@ -33,7 +33,7 @@ and install. At "Software selection", keep only **standard system utilities**
 **2. Get this project.** Log in on the new system:
 
     sudo apt install git
-    git clone YOUR_COPY_OF_THIS_REPOSITORY cui-linux
+    git clone https://github.com/sepgh/cui-linux.git
     cd cui-linux
 
 If `sudo` is not found, you set a root password in the installer. Run `su -`,
