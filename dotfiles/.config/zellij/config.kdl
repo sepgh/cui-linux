@@ -1,0 +1,30 @@
+// Zellij starts locked, so programs inside panes receive every key except
+// Ctrl+g (unlock) and the shortcuts from cui-keys. The "cui" preset and theme
+// are generated files: change them with cui-keys and cui-theme.
+keybinds preset="cui"
+theme "cui"
+
+default_mode "locked"
+default_layout "home"
+copy_command "wl-copy"
+
+// One session per login. It ends with the login, so a later login never
+// inherits a stale display.
+session_name "home"
+attach_to_session true
+on_force_close "quit"
+session_serialization false
+
+show_startup_tips false
+show_release_notes false
+show_setup_screen false
+
+pane_frame_style "full"
+ui {
+    pane_frames {
+        rounded_corners true
+        hide_session_name true
+        border_rounded_corners true
+        floating_border_rounded_corners true
+    }
+}

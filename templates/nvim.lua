@@ -1,0 +1,21 @@
+-- {{marker}}
+return {
+	variant = "{{variant}}",
+	bg = "{{#bg}}",
+	panel = "{{#panel}}",
+	raised = "{{#raised}}",
+	line = "{{#line}}",
+	faint = "{{#faint}}",
+	muted = "{{#muted}}",
+	text = "{{#text}}",
+	accent = "{{#accent}}",
+	on_accent = "{{#on_accent}}",
+	red = "{{#red}}",
+	orange = "{{#orange}}",
+	yellow = "{{#yellow}}",
+	green = "{{#green}}",
+	cyan = "{{#cyan}}",
+	blue = "{{#blue}}",
+	purple = "{{#purple}}",
+	pink = "{{#pink}}",
+}

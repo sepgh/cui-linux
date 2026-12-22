@@ -1,0 +1,5 @@
+# Software that is not in Debian 13, pinned to an exact release.
+# name  version  sha256  url
+zellij 0.46.1 f3819946d8fd129b46c68890413168bf3abe13f797e620627d7d569b7565f0bf https://github.com/zellij-org/zellij/releases/download/v0.46.1/zellij-no-web-x86_64-unknown-linux-musl.tar.gz
+yazi 26.9.1 9b9c39decccf8cb0ff53a7d637d38f8a79d93bbd0099f4ea9c619ef6bb392f5d https://github.com/sxyazi/yazi/releases/download/v26.9.1/yazi-x86_64-unknown-linux-musl.zip
+nerd-symbols 3.5.1 01172f37db8543edb102e5cb5c64101c9f4686630804d49b419aa07b23a69996 https://github.com/ryanoasis/nerd-fonts/releases/download/v3.5.1/NerdFontsSymbolsOnly.tar.xz

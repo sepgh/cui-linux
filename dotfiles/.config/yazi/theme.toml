@@ -1,0 +1,28 @@
+# Only terminal palette colors, so cui-theme recolors Yazi while it runs.
+[mgr]
+cwd = { fg = "blue", bold = true }
+border_symbol = "│"
+border_style = { fg = "darkgray" }
+
+[tabs]
+active = { fg = "black", bg = "blue", bold = true }
+inactive = { fg = "gray", bg = "black" }
+
+[mode]
+normal_main = { fg = "black", bg = "blue", bold = true }
+normal_alt = { fg = "gray", bg = "black" }
+select_main = { fg = "black", bg = "magenta", bold = true }
+select_alt = { fg = "gray", bg = "black" }
+unset_main = { fg = "black", bg = "red", bold = true }
+unset_alt = { fg = "gray", bg = "black" }
+
+[indicator]
+parent = { bg = "black", bold = true }
+current = { bg = "black", bold = true }
+preview = { bg = "black" }
+
+[icon]
+prepend_conds = [
+	{ if = "dir & hovered", text = "", fg = "blue" },
+	{ if = "dir", text = "", fg = "blue" },
+]

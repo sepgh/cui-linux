@@ -1,0 +1,20 @@
+# Icon	Name	Comment	Command (tab-separated; missing programs are hidden)
+󰉋	Files	Yazi file manager	yazi
+	Editor	Neovim	nvim
+󰍛	Monitor	CPU, memory, processes	btop --preset 2
+󰊢	Git	Lazygit	lazygit
+󰏘	Theme	Change the look of everything	cui-theme
+󰖩	Network	Wi-Fi and connections	nmtui
+󰕾	Audio	Volume and outputs	pulsemixer
+󰂯	Bluetooth	Pair and connect devices	cui-bluetooth
+󰒓	Services	systemd services	cui-services
+󰒓	User services	systemd user services	cui-services --user
+󰃠	Brightness	Screen brightness	cui-power brightness
+󰓅	Power profile	Performance or battery life	cui-power profile
+󰌾	Lock	Lock the screen	cui-power lock
+󰒲	Suspend	Sleep now	cui-power suspend
+󰍃	Log out	Back to the login screen	cui-power logout
+󰜉	Reboot	Restart the computer	cui-power reboot
+󰐥	Power off	Shut down	cui-power poweroff
+󰘚	Memory	RAM use by program	cui-ram | less
+󰌌	Shortcuts	Every keyboard shortcut	cui-keys

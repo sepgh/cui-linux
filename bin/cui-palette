@@ -1,0 +1,148 @@
+#!/usr/bin/env bash
+# Command palette: terminal tools plus every installed desktop application.
+# --list prints the entries; --run ID starts one without the menu.
+set -euo pipefail
+
+STATE=${XDG_STATE_HOME:-$HOME/.local/state}/cui
+RECENT=$STATE/recent
+CONFIG=${XDG_CONFIG_HOME:-$HOME/.config}/cui/palette.tsv
+MAX_RECENT=15
+
+# Entries are tab-separated: ID, type, name, comment, command or .desktop path, icon.
+# Types: tui (run in this terminal), gui (launch detached).
+list_tools() {
+	local icon name comment command
+	[[ -r $CONFIG ]] || return 0
+	while IFS=$'\t' read -r icon name comment command; do
+		[[ -n $command && $icon != \#* ]] || continue
+		command -v "${command%% *}" >/dev/null || continue
+		printf 'tool:%s\ttui\t%s\t%s\t%s\t%s\n' "$name" "$name" "$comment" "$command" "$icon"
+	done <"$CONFIG"
+}
+
+list_apps() {
+	local dir file id
+	local -a dirs files=()
+	local -A seen=()
+	IFS=: read -ra dirs <<<"${XDG_DATA_HOME:-$HOME/.local/share}:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+	for dir in "${dirs[@]}"; do
+		[[ -d $dir/applications ]] || continue
+		while IFS= read -r -d '' file; do
+			id=${file#"$dir/applications/"}
+			id=${id//\//-}
+			# Earlier directories override later ones, even to hide an entry.
+			[[ -z ${seen[$id]:-} ]] || continue
+			seen[$id]=1
+			files+=("$id" "$file")
+		done < <(find -L "$dir/applications" -name '*.desktop' -type f -print0 2>/dev/null)
+	done
+	((${#files[@]})) || return 0
+	printf '%s\n' "${files[@]}" | awk -v desktops="${XDG_CURRENT_DESKTOP:-}" '
+		function listed(list,   a, b, n, m, i, j) {
+			n = split(list, a, ";"); m = split(desktops, b, ":")
+			for (i = 1; i <= n; i++) for (j = 1; j <= m; j++)
+				if (a[i] != "" && a[i] == b[j]) return 1
+			return 0
+		}
+		function on_path(prog,   i, n, p, line, found) {
+			if (prog ~ /^\//) p = prog
+			else { n = split(ENVIRON["PATH"], dirs, ":") }
+			if (p) return (system("test -x \047" p "\047") == 0)
+			for (i = 1; i <= n; i++)
+				if (system("test -x \047" dirs[i] "/" prog "\047") == 0) return 1
+			return 0
+		}
+		{
+			id = $0; if ((getline file) <= 0) exit
+			split("", v); section = ""
+			while ((getline line < file) > 0) {
+				sub(/\r$/, "", line)
+				if (line ~ /^\[/) { section = line; continue }
+				if (section != "[Desktop Entry]" || line !~ /^[A-Za-z]+[ \t]*=/) continue
+				key = line; sub(/[ \t]*=.*/, "", key)
+				sub(/^[^=]*=[ \t]*/, "", line); gsub(/\t/, " ", line)
+				if (!(key in v)) v[key] = line
+			}
+			close(file)
+			if (v["Type"] != "Application" || v["Name"] == "" || v["Exec"] == "") next
+			if (v["NoDisplay"] == "true" || v["Hidden"] == "true") next
+			if (v["OnlyShowIn"] != "" && !listed(v["OnlyShowIn"])) next
+			if (v["NotShowIn"] != "" && listed(v["NotShowIn"])) next
+			if (v["TryExec"] != "" && v["TryExec"] !~ /\047/ && !on_path(v["TryExec"])) next
+			type = (v["Terminal"] == "true") ? "tui" : "gui"
+			target = file
+			if (type == "tui") {
+				target = v["Exec"]
+				gsub(/%%/, "\001", target); gsub(/ *%[a-zA-Z]/, "", target); gsub(/\001/, "%", target)
+			}
+			printf "app:%s\t%s\t%s\t%s\t%s\t%s\n", id, type, v["Name"], v["Comment"], target, (type == "gui") ? "󰏗" : ""
+		}' | sort -t $'\t' -f -k3,3
+}
+
+# Recent entries first, everything else in its normal order.
+list_all() {
+	{
+		[[ ! -r $RECENT ]] || cat "$RECENT"
+		echo "--"
+		list_tools
+		list_apps
+	} | awk -F '\t' '
+		!body && $0 == "--" { body = 1; next }
+		!body { recent[++n] = $0; next }
+		{ line[$1] = $0; order[++m] = $1 }
+		END {
+			for (i = 1; i <= n; i++) if (recent[i] in line && !done[recent[i]]++) print line[recent[i]]
+			for (i = 1; i <= m; i++) if (!done[order[i]]++) print line[order[i]]
+		}'
+}
+
+remember() {
+	local tmp
+	mkdir -p "$STATE"
+	tmp=$(mktemp "$STATE/recent.XXXXXX")
+	{
+		printf '%s\n' "$1"
+		[[ ! -r $RECENT ]] || grep -vxF -- "$1" "$RECENT" || true
+	} | head -n "$MAX_RECENT" >"$tmp"
+	mv "$tmp" "$RECENT"
+}
+
+launch() {
+	local id type name comment target _
+	# Tab is whitespace to read, which would drop an empty comment field.
+	IFS=$'\x1f' read -r id type name comment target _ <<<"${1//$'\t'/$'\x1f'}"
+	remember "$id"
+	if [[ $type == gui ]]; then
+		if [[ -z ${WAYLAND_DISPLAY:-} ]]; then
+			echo "$name needs a graphical session, and none is running here." >&2
+			exit 1
+		fi
+		setsid --fork gio launch "$target" </dev/null >>"$STATE/apps.log" 2>&1
+	else
+		exec bash -c "$target"
+	fi
+}
+
+case ${1:-} in
+--list) list_all ;;
+--run)
+	entry=$(list_all | awk -F '\t' -v id="${2:?--run needs an ID}" '$1 == id')
+	[[ -n $entry ]] || {
+		echo "cui-palette: no such entry: $2" >&2
+		exit 1
+	}
+	launch "$entry"
+	;;
+"")
+	# A display column is added in front for fzf, and removed again afterwards.
+	entry=$(list_all | awk -F '\t' '{printf "\033[34m%s\033[0m   %-24s \033[90m%s\033[0m\t%s\n", $6, $3, $4, $0}' |
+		fzf --ansi --delimiter='\t' --with-nth=1 --prompt='❯ ' --no-multi \
+			--header='Type to search   Enter: open   Esc: close') || exit 0
+	entry=${entry#*$'\t'}
+	launch "$entry"
+	;;
+*)
+	echo "usage: cui-palette [--list | --run ID]" >&2
+	exit 2
+	;;
+esac

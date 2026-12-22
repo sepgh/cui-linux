@@ -1,0 +1,15 @@
+# Named colors come from the terminal palette, so cui-theme applies here too.
+disableStartupPopups: true
+gui:
+  nerdFontsVersion: "3"
+  border: rounded
+  showBottomLine: false
+  showRandomTip: false
+  theme:
+    activeBorderColor: [blue, bold]
+    inactiveBorderColor: [white]
+    searchingActiveBorderColor: [yellow, bold]
+    optionsTextColor: [blue]
+    selectedLineBgColor: [black]
+    unstagedChangesColor: [red]
+    defaultFgColor: [default]

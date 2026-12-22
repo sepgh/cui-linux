@@ -1,0 +1,32 @@
+# shellcheck shell=bash
+# Shell integration for cui-linux, sourced from ~/.bashrc.
+# shellcheck source=dotfiles/.config/cui/env
+. ~/.config/cui/env
+
+case $- in *i*) ;; *) return ;; esac
+
+alias bat=batcat fd=fdfind lg=lazygit v=nvim
+eval "$(fzf --bash)"
+
+# Two-line prompt: directory and Git branch, then an arrow that turns red after
+# a failed command.
+__cui_prompt() {
+	local status=$? branch arrow='\[\e[34m\]'
+	((status == 0)) || arrow='\[\e[31m\]'
+	branch=$(git symbolic-ref --quiet --short HEAD 2>/dev/null || git rev-parse --short HEAD 2>/dev/null)
+	PS1='\n\[\e[1;34m\]\w\[\e[0m\]'
+	[[ -z ${SSH_CONNECTION:-} ]] || PS1='\n\[\e[90m\]\u@\h\[\e[0m\] \[\e[1;34m\]\w\[\e[0m\]'
+	[[ -z $branch ]] || PS1+="  \[\e[90m\] ${branch//[\\\`\$]/}\[\e[0m\]"
+	PS1+="\n$arrow❯\[\e[0m\] "
+}
+PROMPT_COMMAND=__cui_prompt
+
+# Open Yazi, then change to the directory it was in when it closed.
+y() {
+	local tmp cwd
+	tmp=$(mktemp -t yazi-cwd.XXXXXX)
+	yazi "$@" --cwd-file="$tmp"
+	cwd=$(<"$tmp")
+	rm -f -- "$tmp"
+	[[ -z $cwd || $cwd == "$PWD" ]] || cd -- "$cwd" || return
+}

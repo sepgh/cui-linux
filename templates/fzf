@@ -1,0 +1,16 @@
+# {{marker}}
+--height=100%
+--layout=reverse
+--border=none
+--padding=1,2
+--info=inline-right
+--no-hscroll
+--prompt="❯ "
+--pointer=▌
+--marker=●
+--separator=─
+--color={{variant}},fg:{{#muted}},bg:-1,gutter:-1,hl:{{#accent}}
+--color=fg+:{{#text}},bg+:{{#raised}},hl+:{{#accent}}
+--color=prompt:{{#accent}},pointer:{{#accent}},marker:{{#green}},spinner:{{#accent}}
+--color=info:{{#faint}},header:{{#faint}},border:{{#line}},separator:{{#line}},query:{{#text}}
+--color=preview-fg:{{#text}},preview-border:{{#line}},label:{{#accent}}

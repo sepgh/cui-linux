@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# Pair, connect and remove Bluetooth devices, using bluetoothctl and fzf.
+set -euo pipefail
+
+SCAN_SECONDS=${CUI_BT_SCAN:-10}
+
+pause() {
+	read -rsn1 -p "Press any key to continue"
+	echo
+}
+
+devices() {
+	local _ mac name info flags
+	while read -r _ mac name; do
+		[[ -n $mac ]] || continue
+		info=$(bluetoothctl info "$mac" 2>/dev/null || true)
+		flags=
+		[[ $info != *"Paired: yes"* ]] || flags+=" paired"
+		[[ $info != *"Connected: yes"* ]] || flags+=" connected"
+		printf '%s\t%s\t%s\n' "$mac" "$name" "${flags# }"
+	done < <(bluetoothctl devices)
+}
+
+device_menu() {
+	local mac=$1 name=$2 action
+	action=$(printf '%s\n' connect disconnect pair remove info |
+		fzf --layout=reverse --prompt="$name> ") || return 0
+	case $action in
+	pair)
+		# An agent is needed to confirm or type a PIN.
+		bluetoothctl --agent KeyboardDisplay pair "$mac" &&
+			bluetoothctl trust "$mac" && bluetoothctl connect "$mac" || true
+		;;
+	*) bluetoothctl "$action" "$mac" || true ;;
+	esac
+	pause
+}
+
+if [[ $(bluetoothctl list 2>/dev/null) != *Controller* ]]; then
+	echo "No Bluetooth adapter found." >&2
+	pause
+	exit 1
+fi
+
+while true; do
+	choice=$({
+		printf 'scan\tScan for devices (%ss)\t\n' "$SCAN_SECONDS"
+		if [[ $(bluetoothctl show) == *"Powered: yes"* ]]; then
+			printf 'off\tTurn Bluetooth off\t\n'
+		else
+			printf 'on\tTurn Bluetooth on\t\n'
+		fi
+		devices
+	} | fzf --layout=reverse --delimiter='\t' --with-nth='{2}  {3}' --prompt='bluetooth> ') || exit 0
+	IFS=$'\t' read -r id name _ <<<"$choice"
+	case $id in
+	scan) bluetoothctl --timeout "$SCAN_SECONDS" scan on || true ;;
+	on | off) bluetoothctl power "$id" || pause ;;
+	*) device_menu "$id" "$name" ;;
+	esac
+done

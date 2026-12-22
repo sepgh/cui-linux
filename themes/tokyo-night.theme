@@ -1,0 +1,20 @@
+# Port of Tokyo Night by enkia, using the folke/tokyonight.nvim colors.
+name=Tokyo Night
+variant=dark
+bg=#1a1b26
+panel=#16161e
+raised=#292e42
+line=#3b4261
+faint=#6b7499
+muted=#a9b1d6
+text=#c0caf5
+accent=#7aa2f7
+on_accent=#16161e
+red=#f7768e
+orange=#ff9e64
+yellow=#e0af68
+green=#9ece6a
+cyan=#7dcfff
+blue=#7aa2f7
+purple=#bb9af7
+pink=#ff89b5

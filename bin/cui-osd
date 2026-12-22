@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+# Change volume or brightness and show the new level: as a bar in a terminal,
+# or as a notification in Sway.
+set -euo pipefail
+
+SINK=@DEFAULT_AUDIO_SINK@
+label=
+level=
+
+volume() {
+	local state
+	state=$(wpctl get-volume "$SINK")
+	level=$(awk '{printf "%d", $2 * 100 + 0.5}' <<<"$state")
+	label="󰕾  Volume"
+	[[ $state != *MUTED* ]] || label="󰝟  Muted"
+}
+
+case ${1:-} in
+volume-up)
+	wpctl set-mute "$SINK" 0
+	wpctl set-volume --limit 1.0 "$SINK" 5%+
+	volume
+	;;
+volume-down)
+	wpctl set-volume "$SINK" 5%-
+	volume
+	;;
+volume-mute)
+	wpctl set-mute "$SINK" toggle
+	volume
+	;;
+brightness-up | brightness-down)
+	step=+5%
+	[[ $1 == brightness-up ]] || step=5%-
+	if ! info=$(brightnessctl --class=backlight --machine-readable --min-value=1 set "$step" 2>/dev/null); then
+		label="󰃞  No adjustable screen"
+		level=0
+	else
+		label="󰃠  Brightness"
+		level=$(cut -d, -f4 <<<"$info" | tr -d %)
+	fi
+	;;
+screenshot)
+	area=$(slurp) || exit 0
+	grim -g "$area" - | wl-copy --type image/png
+	notify-send --app-name=cui --expire-time=2000 "Screenshot copied"
+	exit
+	;;
+*)
+	echo "usage: cui-osd volume-up|volume-down|volume-mute|brightness-up|brightness-down|screenshot" >&2
+	exit 2
+	;;
+esac
+
+if [[ -t 1 ]]; then
+	width=20
+	filled=$((level * width / 100))
+	printf '\e[?25l  %s  \e[34m' "$label"
+	for ((i = 0; i < width; i++)); do
+		((i != filled)) || printf '\e[90m'
+		printf '━'
+	done
+	printf '\e[0m %3d%%' "$level"
+	sleep 0.7
+else
+	notify-send --app-name=cui --expire-time=1200 \
+		--hint=string:x-canonical-private-synchronous:osd --hint="int:value:$level" "$label" "$level%"
+fi

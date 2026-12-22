@@ -1,0 +1,20 @@
+# Night-sky violet. Original palette with Radix-style surface and text roles.
+name=Aurora
+variant=dark
+bg=#100f18
+panel=#171622
+raised=#262439
+line=#37344f
+faint=#7a7699
+muted=#aaa6c3
+text=#edebfa
+accent=#a78bfa
+on_accent=#100f18
+red=#ff8099
+orange=#ffa877
+yellow=#ffd479
+green=#7ee0a8
+cyan=#6fdcea
+blue=#82aaff
+purple=#b9a5ff
+pink=#ff94d4

@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Brightness, power profile, lock, suspend, log out, reboot and power off.
+set -euo pipefail
+
+pick() { fzf --layout=reverse --no-multi --prompt="$1> "; }
+
+lock() {
+	if [[ ${XDG_CURRENT_DESKTOP:-} == sway ]]; then
+		swaylock --daemonize --config "${XDG_CONFIG_HOME:-$HOME/.config}/cui/theme/swaylock"
+	else
+		physlock -d
+	fi
+}
+
+action=${1:-}
+if [[ -z $action ]]; then
+	action=$(printf '%s\n' brightness profile lock suspend logout reboot poweroff | pick power) || exit 0
+fi
+
+case $action in
+brightness)
+	level=$(printf '%s%%\n' 5 10 20 30 40 50 60 70 80 90 100 | pick brightness) || exit 0
+	brightnessctl --class=backlight set "$level"
+	;;
+profile)
+	profile=$(powerprofilesctl list | sed -nE 's/^[* ]*([a-z-]+):$/\1/p' | pick profile) || exit 0
+	powerprofilesctl set "$profile"
+	;;
+lock) lock ;;
+suspend) systemctl suspend ;;
+logout) loginctl terminate-session "${XDG_SESSION_ID:?no login session}" ;;
+reboot | poweroff)
+	confirm=$(printf '%s\n' no yes | pick "$action now?") || exit 0
+	[[ $confirm != yes ]] || systemctl "$action"
+	;;
+*)
+	echo "usage: cui-power [brightness|profile|lock|suspend|logout|reboot|poweroff]" >&2
+	exit 2
+	;;
+esac

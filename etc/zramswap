@@ -1,0 +1,4 @@
+# Managed by cui-linux. Compressed swap in RAM, sized at half of memory.
+ALGO=zstd
+PERCENT=50
+PRIORITY=100

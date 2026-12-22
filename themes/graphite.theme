@@ -1,0 +1,20 @@
+# True neutral greys with one blue accent, in the spirit of high-contrast developer tools.
+name=Graphite
+variant=dark
+bg=#0a0a0a
+panel=#141414
+raised=#262626
+line=#383838
+faint=#7d7d7d
+muted=#a8a8a8
+text=#ededed
+accent=#52a8ff
+on_accent=#0a0a0a
+red=#ff6b6e
+orange=#ff9f43
+yellow=#f5c451
+green=#62c98a
+cyan=#5fd0d9
+blue=#52a8ff
+purple=#b797ff
+pink=#f783c2

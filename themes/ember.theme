@@ -1,0 +1,20 @@
+# Warm charcoal and apricot, for late evenings. Original palette.
+name=Ember
+variant=dark
+bg=#14110f
+panel=#1c1816
+raised=#302924
+line=#443a33
+faint=#8a7c6b
+muted=#bfb0a0
+text=#f3ebe1
+accent=#ff9d57
+on_accent=#14110f
+red=#ff7d6b
+orange=#ffb17a
+yellow=#f5cb6b
+green=#a9cf7c
+cyan=#7fcdbb
+blue=#8ab4e8
+purple=#cba4e0
+pink=#f29bb2

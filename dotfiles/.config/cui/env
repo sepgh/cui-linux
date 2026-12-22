@@ -1,0 +1,33 @@
+# shellcheck shell=bash
+# Environment shared by login sessions and interactive shells.
+export EDITOR=nvim VISUAL=nvim
+export BAT_THEME=ansi BAT_STYLE=numbers,changes
+export FZF_DEFAULT_COMMAND='fdfind --type f --hidden --exclude .git'
+
+# Colors and layout of fzf, written by cui-theme.
+if [ -r "${XDG_CONFIG_HOME:-$HOME/.config}/cui/theme/fzf" ]; then
+	export FZF_DEFAULT_OPTS_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/cui/theme/fzf"
+fi
+
+# nmtui and other newt dialogs, in terminal palette colors.
+export NEWT_COLORS='root=white,default
+window=white,default
+border=blue,default
+shadow=default,default
+title=blue,default
+button=black,blue
+actbutton=black,blue
+compactbutton=white,default
+checkbox=white,default
+actcheckbox=black,blue
+entry=brightwhite,black
+disentry=gray,default
+label=white,default
+listbox=white,default
+actlistbox=blue,default
+sellistbox=blue,default
+actsellistbox=black,blue
+textbox=white,default
+acttextbox=black,blue
+helpline=gray,default
+roottext=blue,default'

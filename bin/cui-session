@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Start a graphical login session: "tui" (cage + foot + Zellij) or "sway".
+set -euo pipefail
+
+export XDG_SESSION_TYPE=wayland
+export XDG_CONFIG_HOME=${XDG_CONFIG_HOME:-$HOME/.config}
+export XDG_CACHE_HOME=${XDG_CACHE_HOME:-$HOME/.cache}
+export XDG_DATA_HOME=${XDG_DATA_HOME:-$HOME/.local/share}
+export XDG_STATE_HOME=${XDG_STATE_HOME:-$HOME/.local/state}
+export MOZ_ENABLE_WAYLAND=1
+export QT_QPA_PLATFORM="wayland;xcb"
+export ELECTRON_OZONE_PLATFORM_HINT=auto
+# shellcheck source=/dev/null
+[[ ! -r $XDG_CONFIG_HOME/cui/env ]] || . "$XDG_CONFIG_HOME/cui/env"
+
+# Reuse the console keyboard layout chosen in the Debian installer.
+if [[ -r /etc/default/keyboard ]]; then
+	# shellcheck source=/dev/null
+	. /etc/default/keyboard
+	export XKB_DEFAULT_MODEL=${XKBMODEL:-} XKB_DEFAULT_LAYOUT=${XKBLAYOUT:-us}
+	export XKB_DEFAULT_VARIANT=${XKBVARIANT:-} XKB_DEFAULT_OPTIONS=${XKBOPTIONS:-}
+fi
+
+mode=${1:-tui}
+if [[ $mode != inside-cage ]]; then
+	# Write the theme and shortcut files. This also covers brand-new accounts.
+	cui-theme apply || true
+	cui-keys apply || true
+	# The fzf options file may only exist now.
+	# shellcheck source=/dev/null
+	[[ ! -r $XDG_CONFIG_HOME/cui/env ]] || . "$XDG_CONFIG_HOME/cui/env"
+fi
+mkdir -p "$XDG_STATE_HOME/cui"
+log=$XDG_STATE_HOME/cui/session.log
+
+case $mode in
+tui)
+	export XDG_CURRENT_DESKTOP=cage XDG_SESSION_DESKTOP=cage
+	# -d asks apps not to draw title bars, which cage would leave as a blank strip.
+	# -s keeps Ctrl+Alt+F1..F6 working, so a text console is always reachable.
+	exec cage -d -s -- "$0" inside-cage >"$log" 2>&1
+	;;
+inside-cage)
+	# Let D-Bus and systemd user services open windows on this display.
+	dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY \
+		XDG_CURRENT_DESKTOP XDG_SESSION_TYPE MOZ_ENABLE_WAYLAND QT_QPA_PLATFORM || true
+	exec foot zellij
+	;;
+sway)
+	export XDG_CURRENT_DESKTOP=sway XDG_SESSION_DESKTOP=sway
+	exec sway >"$log" 2>&1
+	;;
+*)
+	echo "usage: cui-session [tui | sway]" >&2
+	exit 2
+	;;
+esac

@@ -1,0 +1,137 @@
+// {{marker}}
+themes {
+    cui {
+        text_unselected {
+            base {{rgb:text}}
+            background {{rgb:panel}}
+            emphasis_0 {{rgb:orange}}
+            emphasis_1 {{rgb:cyan}}
+            emphasis_2 {{rgb:green}}
+            emphasis_3 {{rgb:accent}}
+        }
+        table_cell_unselected {
+            base {{rgb:text}}
+            background {{rgb:panel}}
+            emphasis_0 {{rgb:orange}}
+            emphasis_1 {{rgb:cyan}}
+            emphasis_2 {{rgb:green}}
+            emphasis_3 {{rgb:accent}}
+        }
+        list_unselected {
+            base {{rgb:text}}
+            background {{rgb:panel}}
+            emphasis_0 {{rgb:orange}}
+            emphasis_1 {{rgb:cyan}}
+            emphasis_2 {{rgb:green}}
+            emphasis_3 {{rgb:accent}}
+        }
+        text_selected {
+            base {{rgb:text}}
+            background {{rgb:raised}}
+            emphasis_0 {{rgb:orange}}
+            emphasis_1 {{rgb:cyan}}
+            emphasis_2 {{rgb:green}}
+            emphasis_3 {{rgb:accent}}
+        }
+        table_cell_selected {
+            base {{rgb:text}}
+            background {{rgb:raised}}
+            emphasis_0 {{rgb:orange}}
+            emphasis_1 {{rgb:cyan}}
+            emphasis_2 {{rgb:green}}
+            emphasis_3 {{rgb:accent}}
+        }
+        list_selected {
+            base {{rgb:text}}
+            background {{rgb:raised}}
+            emphasis_0 {{rgb:orange}}
+            emphasis_1 {{rgb:cyan}}
+            emphasis_2 {{rgb:green}}
+            emphasis_3 {{rgb:accent}}
+        }
+        table_title {
+            base {{rgb:accent}}
+            background {{rgb:panel}}
+            emphasis_0 {{rgb:orange}}
+            emphasis_1 {{rgb:cyan}}
+            emphasis_2 {{rgb:green}}
+            emphasis_3 {{rgb:accent}}
+        }
+        ribbon_selected {
+            base {{rgb:on_accent}}
+            background {{rgb:accent}}
+            emphasis_0 {{rgb:on_accent}}
+            emphasis_1 {{rgb:on_accent}}
+            emphasis_2 {{rgb:on_accent}}
+            emphasis_3 {{rgb:on_accent}}
+        }
+        ribbon_unselected {
+            base {{rgb:muted}}
+            background {{rgb:raised}}
+            emphasis_0 {{rgb:orange}}
+            emphasis_1 {{rgb:cyan}}
+            emphasis_2 {{rgb:green}}
+            emphasis_3 {{rgb:accent}}
+        }
+        ribbon_hover {
+            base {{rgb:text}}
+            background {{rgb:line}}
+            emphasis_0 {{rgb:orange}}
+            emphasis_1 {{rgb:cyan}}
+            emphasis_2 {{rgb:green}}
+            emphasis_3 {{rgb:accent}}
+        }
+        frame_unselected {
+            base {{rgb:faint}}
+            background 0
+            emphasis_0 {{rgb:orange}}
+            emphasis_1 {{rgb:cyan}}
+            emphasis_2 {{rgb:green}}
+            emphasis_3 {{rgb:accent}}
+        }
+        frame_selected {
+            base {{rgb:accent}}
+            background 0
+            emphasis_0 {{rgb:orange}}
+            emphasis_1 {{rgb:cyan}}
+            emphasis_2 {{rgb:green}}
+            emphasis_3 {{rgb:accent}}
+        }
+        frame_highlight {
+            base {{rgb:orange}}
+            background 0
+            emphasis_0 {{rgb:orange}}
+            emphasis_1 {{rgb:cyan}}
+            emphasis_2 {{rgb:green}}
+            emphasis_3 {{rgb:accent}}
+        }
+        exit_code_success {
+            base {{rgb:green}}
+            background 0
+            emphasis_0 {{rgb:orange}}
+            emphasis_1 {{rgb:cyan}}
+            emphasis_2 {{rgb:green}}
+            emphasis_3 {{rgb:accent}}
+        }
+        exit_code_error {
+            base {{rgb:red}}
+            background 0
+            emphasis_0 {{rgb:orange}}
+            emphasis_1 {{rgb:cyan}}
+            emphasis_2 {{rgb:green}}
+            emphasis_3 {{rgb:accent}}
+        }
+        multiplayer_user_colors {
+            player_1 {{rgb:accent}}
+            player_2 {{rgb:blue}}
+            player_3 {{rgb:green}}
+            player_4 {{rgb:yellow}}
+            player_5 {{rgb:cyan}}
+            player_6 {{rgb:pink}}
+            player_7 {{rgb:red}}
+            player_8 {{rgb:purple}}
+            player_9 {{rgb:orange}}
+            player_10 {{rgb:muted}}
+        }
+    }
+}

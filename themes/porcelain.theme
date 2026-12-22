@@ -1,0 +1,20 @@
+# Clean light theme. Neutrals and hues are from the Radix Colors light scales.
+name=Porcelain
+variant=light
+bg=#fcfcfd
+panel=#f0f0f3
+raised=#e0e1e6
+line=#cdced6
+faint=#80838d
+muted=#60646c
+text=#1c2024
+accent=#5b5bd6
+on_accent=#ffffff
+red=#ce2c31
+orange=#bd4b00
+yellow=#ab6400
+green=#218358
+cyan=#107d98
+blue=#0d74ce
+purple=#6550b9
+pink=#c2298a

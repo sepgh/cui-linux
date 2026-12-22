@@ -1,0 +1,33 @@
+# Project layout
+
+    greetd + tuigreet  ->  cage  ->  foot  ->  Zellij
+    login                  display   terminal  panes and tabs
+
+| Path | Contents |
+| --- | --- |
+| `install.sh`, `lib/` | Installer |
+| `packages/*.list` | Debian packages for each profile |
+| `packages/upstream.list` | Pinned releases that are not in Debian |
+| `etc/` | System configuration |
+| `dotfiles/` | User configuration, copied to `/etc/skel` and your home |
+| `themes/`, `templates/` | Theme colors, and the files they are filled into |
+| `keys/default.conf` | Default shortcuts |
+| `bin/` | The commands below |
+| `tests/` | Lint, smoke test, screenshots and test VM |
+
+| Command | Purpose |
+| --- | --- |
+| `cui-palette` | Command palette. Add tools in `~/.config/cui/palette.tsv` |
+| `cui-theme` | Choose, make and check themes |
+| `cui-keys` | List and load shortcuts |
+| `cui-power` | Brightness, power profile, lock, suspend, power off |
+| `cui-bluetooth`, `cui-services` | Menus for Bluetooth and systemd |
+| `cui-osd` | Volume and brightness with an on-screen bar |
+| `cui-ram` | Memory report |
+| `cui-session` | Starts a session; used by the login screen |
+
+## Update Zellij, Yazi or the icon font
+
+They do not update through APT. Change the version, SHA256 and URL in
+`packages/upstream.list`, then run the installer again. It refuses a download
+whose checksum does not match.

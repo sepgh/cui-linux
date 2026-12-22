@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Terminal (Zellij)
+Comment=Full-screen terminal environment
+Exec=cui-session tui

@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Report memory use: the whole system, and the proportional share (PSS) of each
+# process in the login session. Run as root to include every process.
+set -euo pipefail
+
+awk '/^(MemTotal|MemAvailable):/ {v[$1] = $2}
+	END {printf "System used (MemTotal - MemAvailable): %d MiB of %d MiB\n\n",
+		(v["MemTotal:"] - v["MemAvailable:"]) / 1024, v["MemTotal:"] / 1024}' /proc/meminfo
+
+echo "PSS by program (MiB):"
+for dir in /proc/[0-9]*; do
+	{ pss=$(awk '/^Pss:/ {print $2}' "$dir/smaps_rollup") && name=$(<"$dir/comm"); } 2>/dev/null || continue
+	[[ -n $pss ]] && printf '%s\t%s\n' "$pss" "$name"
+done | awk -F '\t' '{sum[$2] += $1; total += $1}
+	END {for (n in sum) printf "%8.1f  %s\n", sum[n] / 1024, n; printf "%8.1f  TOTAL\n", total / 1024}' |
+	sort -rn | head -n "${1:-25}"

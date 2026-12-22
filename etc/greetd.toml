@@ -1,0 +1,7 @@
+# Managed by cui-linux. There is deliberately no [initial_session] (autologin).
+[terminal]
+vt = 7
+
+[default_session]
+command = "tuigreet --time --remember --remember-user-session --asterisks --greeting 'Welcome back' --container-padding 2 --window-padding 1 --theme 'border=darkgray;title=blue;greet=white;text=white;time=darkgray;prompt=blue;input=white;action=darkgray;button=blue' --sessions /usr/local/share/cui-linux/sessions --cmd 'cui-session tui'"
+user = "_greetd"

@@ -1,0 +1,17 @@
+# Optional full Sway session (added by --gui)
+sway
+swaybg
+swayidle
+swaylock
+xwayland
+i3status
+libnotify-bin
+gsettings-desktop-schemas
+mako-notifier
+grim
+slurp
+xdg-desktop-portal
+xdg-desktop-portal-wlr
+xdg-desktop-portal-gtk
+lxpolkit
+mesa-va-drivers

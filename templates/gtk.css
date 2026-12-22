@@ -1,0 +1,23 @@
+/* {{marker}} */
+@define-color accent_color {{#accent}};
+@define-color accent_bg_color {{#accent}};
+@define-color accent_fg_color {{#on_accent}};
+@define-color window_bg_color {{#bg}};
+@define-color window_fg_color {{#text}};
+@define-color view_bg_color {{#bg}};
+@define-color view_fg_color {{#text}};
+@define-color headerbar_bg_color {{#panel}};
+@define-color headerbar_fg_color {{#text}};
+@define-color card_bg_color {{#panel}};
+@define-color popover_bg_color {{#panel}};
+@define-color dialog_bg_color {{#panel}};
+@define-color theme_bg_color {{#bg}};
+@define-color theme_fg_color {{#text}};
+@define-color theme_base_color {{#bg}};
+@define-color theme_text_color {{#text}};
+@define-color theme_selected_bg_color {{#accent}};
+@define-color theme_selected_fg_color {{#on_accent}};
+@define-color borders {{#line}};
+window, textview text, menubar, .view { background-color: {{#bg}}; color: {{#text}}; }
+menubar, headerbar, toolbar { background-color: {{#panel}}; color: {{#text}}; }
+selection, *:selected { background-color: {{#accent}}; color: {{#on_accent}}; }

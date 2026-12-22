@@ -1,0 +1,11 @@
+# {{marker}}
+set $bg {{#bg}}
+set $panel {{#panel}}
+set $raised {{#raised}}
+set $line {{#line}}
+set $faint {{#faint}}
+set $text {{#text}}
+set $accent {{#accent}}
+set $on_accent {{#on_accent}}
+set $red {{#red}}
+set $wallpaper {{wallpaper}}

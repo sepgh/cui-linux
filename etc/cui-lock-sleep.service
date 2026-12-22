@@ -1,0 +1,10 @@
+[Unit]
+Description=Lock all consoles before sleep
+Before=sleep.target
+
+[Service]
+Type=forking
+ExecStart=/usr/bin/physlock -d
+
+[Install]
+WantedBy=sleep.target

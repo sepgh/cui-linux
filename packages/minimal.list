@@ -1,0 +1,63 @@
+# System
+sudo
+ca-certificates
+curl
+dbus-user-session
+libpam-systemd
+polkitd
+pkexec
+network-manager
+wpasupplicant
+bluez
+zram-tools
+power-profiles-daemon
+brightnessctl
+physlock
+
+# Audio
+pipewire
+pipewire-pulse
+pipewire-alsa
+wireplumber
+libspa-0.2-bluetooth
+rtkit
+pulsemixer
+
+# Wayland kiosk session. cage itself depends on xwayland in Debian.
+greetd
+tuigreet
+cage
+foot
+foot-terminfo
+libgl1-mesa-dri
+wl-clipboard
+xdg-utils
+libglib2.0-bin
+
+# Fonts
+fontconfig
+kbd
+fonts-jetbrains-mono
+fonts-noto-color-emoji
+
+# Terminal tools
+neovim
+btop
+lazygit
+git
+fzf
+ripgrep
+fd-find
+bat
+jq
+less
+file
+man-db
+
+# Yazi preview helpers
+7zip
+poppler-utils
+ffmpegthumbnailer
+ffmpeg
+imagemagick
+chafa

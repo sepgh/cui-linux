@@ -1,0 +1,14 @@
+# Laptop firmware from non-free-firmware. All common vendors are installed so
+# the disk can move between machines.
+firmware-linux
+firmware-iwlwifi
+firmware-realtek
+firmware-atheros
+firmware-brcm80211
+firmware-mediatek
+firmware-intel-graphics
+firmware-amd-graphics
+firmware-sof-signed
+intel-microcode
+amd64-microcode
+wireless-regdb

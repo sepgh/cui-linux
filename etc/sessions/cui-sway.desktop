@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Sway
+Comment=Tiling window manager for graphical work
+Exec=cui-session sway

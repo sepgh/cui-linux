@@ -1,0 +1,21 @@
+# {{marker}}
+color={{bg}}
+font=JetBrains Mono
+indicator-radius=90
+indicator-thickness=8
+inside-color={{panel}}
+ring-color={{line}}
+line-uses-inside
+text-color={{text}}
+key-hl-color={{accent}}
+bs-hl-color={{red}}
+separator-color={{panel}}
+inside-ver-color={{panel}}
+ring-ver-color={{accent}}
+text-ver-color={{text}}
+inside-wrong-color={{panel}}
+ring-wrong-color={{red}}
+text-wrong-color={{red}}
+inside-clear-color={{panel}}
+ring-clear-color={{yellow}}
+text-clear-color={{text}}

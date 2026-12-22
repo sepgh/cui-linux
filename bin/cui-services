@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Browse systemd services with fzf and act on the selected one.
+# Usage: cui-services [--user]
+set -euo pipefail
+
+scope=(--system)
+[[ ${1:-} != --user ]] || scope=(--user)
+
+ctl() {
+	if [[ ${scope[0]} == --user ]]; then
+		systemctl --user "$@"
+	else
+		sudo systemctl "$@"
+	fi
+}
+
+while true; do
+	unit=$(systemctl "${scope[@]}" list-units --type=service --all --no-legend --plain |
+		fzf --layout=reverse --prompt='service> ' --header='Enter: actions   Esc: quit' \
+			--preview="SYSTEMD_COLORS=1 systemctl ${scope[0]} status --no-pager --lines=30 {1}" \
+			--preview-window=down,60%,wrap | awk '{print $1}') || exit 0
+	[[ -n $unit ]] || exit 0
+	action=$(printf '%s\n' status logs start stop restart enable disable |
+		fzf --layout=reverse --prompt="$unit> ") || continue
+	case $action in
+	status) systemctl "${scope[@]}" status --no-pager "$unit" || true ;;
+	logs) journalctl "${scope[@]}" --unit="$unit" --lines=300 || true ;;
+	*) ctl "$action" "$unit" || true ;;
+	esac
+	read -rsn1 -p "Press any key to continue"
+	echo
+done

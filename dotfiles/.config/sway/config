@@ -1,0 +1,62 @@
+# cui-linux Sway session. Shortcuts come from cui-keys, colors from cui-theme.
+include ~/.config/cui/theme/sway
+include ~/.config/cui/theme/sway-keys
+
+font pango:JetBrains Mono 10
+default_border pixel 2
+default_floating_border pixel 2
+gaps inner 10
+smart_borders on
+#                       border  background text     indicator child
+client.focused          $accent $accent $on_accent  $accent   $accent
+client.focused_inactive $line   $panel  $text       $line     $line
+client.unfocused        $line   $panel  $faint      $line     $line
+client.urgent           $red    $red    $on_accent  $red      $red
+output * bg $wallpaper fill $bg
+
+input type:touchpad {
+    tap enabled
+    natural_scroll enabled
+}
+
+for_window [app_id="cui-float"] floating enable, resize set 70 ppt 72 ppt, move position center
+floating_modifier Mod4 normal
+
+# Keys without a terminal equivalent. Everything else is in cui-keys.
+bindsym Mod4+Shift+c reload
+bindsym Mod4+v split toggle
+bindsym Mod4+s layout toggle tabbed split
+bindsym Mod4+Shift+1 move container to workspace number 1
+bindsym Mod4+Shift+2 move container to workspace number 2
+bindsym Mod4+Shift+3 move container to workspace number 3
+bindsym Mod4+Shift+4 move container to workspace number 4
+bindsym Mod4+Shift+5 move container to workspace number 5
+bindsym Print exec cui-osd screenshot
+bindsym --locked XF86MonBrightnessUp exec cui-osd brightness-up
+bindsym --locked XF86MonBrightnessDown exec cui-osd brightness-down
+bindsym --locked XF86AudioRaiseVolume exec cui-osd volume-up
+bindsym --locked XF86AudioLowerVolume exec cui-osd volume-down
+bindsym --locked XF86AudioMute exec cui-osd volume-mute
+bindsym --locked XF86AudioMicMute exec wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
+
+bar {
+    position top
+    height 30
+    status_command i3status --config ~/.config/cui/theme/i3status
+    colors {
+        background $panel
+        statusline $text
+        focused_workspace $accent $accent $on_accent
+        active_workspace $raised $raised $text
+        inactive_workspace $panel $panel $faint
+        urgent_workspace $red $red $on_accent
+    }
+}
+
+# Locking before sleep is done by cui-lock-sleep.service.
+exec swayidle -w timeout 600 'swaylock --daemonize --config ~/.config/cui/theme/swaylock'
+exec mako --config ~/.config/cui/theme/mako
+exec lxpolkit
+
+# Debian's snippet here exports the display to D-Bus and systemd user services.
+include /etc/sway/config.d/*
