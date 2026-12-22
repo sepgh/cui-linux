@@ -8,6 +8,7 @@ PORT=${CUI_VM_PORT:-2222}
 RAM=${CUI_VM_RAM:-3072}
 CUI_VM_SIZE=${CUI_VM_SIZE:-1280x800}
 HEADS=${CUI_VM_HEADS:-1}
+DISPLAY_ARGS=(-display none -audiodev "none,id=snd0")
 BASE=$VM/base.qcow2
 OVERLAY=$VM/overlay.qcow2
 PIDFILE=$VM/qemu.pid
@@ -23,6 +24,7 @@ Usage: tests/vm.sh COMMAND
   reset [NAME]   discard all VM changes; return to the clean (or a saved) checkpoint
   save NAME      save the current disk as a named checkpoint (stops the VM)
   start | stop   boot the overlay / shut it down
+  window         like start, but in a window on your desktop, with sound
   wait           wait until SSH answers
   ssh [CMD...]   run a command in the VM, or open a shell
   push           copy the repo to ~/cui-linux in the VM
@@ -66,8 +68,8 @@ find_iso() {
 # vmport=off: its absolute mouse would ignore the relative moves of cmd "mouse".
 qemu() {
 	qemu-system-x86_64 -name cui-linux-test -machine q35,accel=kvm,vmport=off -cpu host -smp 4 -m "$RAM" \
-		-device "virtio-vga,xres=${CUI_VM_SIZE%x*},yres=${CUI_VM_SIZE#*x},max_outputs=$HEADS,id=gpu" -display none -device virtio-rng-pci \
-		-audiodev none,id=snd0 -device intel-hda -device hda-duplex,audiodev=snd0 \
+		-device "virtio-vga,xres=${CUI_VM_SIZE%x*},yres=${CUI_VM_SIZE#*x},max_outputs=$HEADS,id=gpu" "${DISPLAY_ARGS[@]}" -device virtio-rng-pci \
+		-device intel-hda -device hda-duplex,audiodev=snd0 \
 		-monitor "unix:$MONITOR,server,nowait" -pidfile "$PIDFILE" "$@"
 }
 
@@ -142,6 +144,12 @@ cmd_start() {
 		-nic "user,model=virtio-net-pci,hostfwd=tcp:127.0.0.1:$PORT-:22" \
 		-serial "file:$VM/serial.log" -daemonize
 	cmd_wait
+}
+
+cmd_window() {
+	DISPLAY_ARGS=(-display sdl -audiodev "pa,id=snd0")
+	cmd_start
+	echo "Log in as tester, password tester. Ctrl+Alt+G gives the window all keys, and takes them back."
 }
 
 cmd_wait() {
@@ -236,7 +244,7 @@ cmd_tty() {
 cmd=${1:-help}
 shift || true
 case $cmd in
-build | start | stop | wait | push) "cmd_$cmd" ;;
+build | start | window | stop | wait | push) "cmd_$cmd" ;;
 reset) cmd_reset "$@" ;;
 key) cmd_key "$@" ;;
 shot) cmd_shot "${@:?shot needs a file}" ;;

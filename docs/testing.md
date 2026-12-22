@@ -28,6 +28,7 @@ repository, or set `CUI_ISO`.
     tests/vm.sh build        unattended install into a read-only base image
     tests/vm.sh reset        back to the clean checkpoint
     tests/vm.sh start        boot, and wait for SSH
+    tests/vm.sh window       the same, in a window that you can use
     tests/vm.sh push         copy the repository into the VM
     tests/vm.sh save NAME    keep the current disk; reset NAME returns to it
     tests/vm.sh shot X.png   screenshot; key and type simulate the keyboard
