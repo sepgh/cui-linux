@@ -29,7 +29,7 @@ device_menu() {
 	pair)
 		# An agent is needed to confirm or type a PIN.
 		bluetoothctl --agent KeyboardDisplay pair "$mac" &&
-			bluetoothctl trust "$mac" && bluetoothctl connect "$mac" || true
+			if bluetoothctl trust "$mac"; then bluetoothctl connect "$mac" || true; fi
 		;;
 	*) bluetoothctl "$action" "$mac" || true ;;
 	esac

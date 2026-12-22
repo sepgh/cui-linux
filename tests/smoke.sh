@@ -2,7 +2,7 @@
 # End-to-end test in the VM, from the clean checkpoint:
 # dry run, install, second run, reboot, login through the greeter, checks, uninstall.
 # Usage: tests/smoke.sh [minimal | gui | server]     This discards the VM's current disk.
-# shellcheck disable=SC2329 # check calls some functions by name
+# shellcheck disable=SC2317,SC2329 # check calls some functions by name
 set -euo pipefail
 
 profile=${1:-minimal}

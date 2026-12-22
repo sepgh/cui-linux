@@ -62,7 +62,7 @@ for path in /sys/class/net/*; do
 	wifi=1
 	ok "Wi-Fi card uses driver $(basename "$(readlink -f "$path/device/driver")")"
 done
-if ((! wifi)); then
+if ((wifi == 0)); then
 	# PCI class 0x0280: a network controller that is not Ethernet.
 	if grep -lE '^0x0280' /sys/bus/pci/devices/*/class >/dev/null 2>&1; then
 		bad "a Wi-Fi card exists, but has no working driver" "Check the Firmware section above."
@@ -77,8 +77,8 @@ if have nmcli; then
 	else
 		bad "NetworkManager: ${state:-not running}" "Join a network with: nmtui"
 	fi
-	((! wifi)) || [[ $(nmcli -t -f WIFI radio) == enabled ]] || bad "Wi-Fi is switched off" "Run: nmcli radio wifi on"
-	((! wifi)) || [[ $(nmcli -t -f WIFI-HW radio) != disabled ]] || bad "Wi-Fi is blocked by a hardware switch"
+	((wifi == 0)) || [[ $(nmcli -t -f WIFI radio) == enabled ]] || bad "Wi-Fi is switched off" "Run: nmcli radio wifi on"
+	((wifi == 0)) || [[ $(nmcli -t -f WIFI-HW radio) != disabled ]] || bad "Wi-Fi is blocked by a hardware switch"
 fi
 if getent ahosts deb.debian.org >/dev/null; then ok "names resolve"; else bad "names do not resolve"; fi
 
