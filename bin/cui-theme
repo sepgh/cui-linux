@@ -64,8 +64,11 @@ theme_file() {
 }
 
 list() {
-	find "$USER_THEMES" "$SHARE/themes" -name '*.theme' -printf '%f\n' 2>/dev/null |
-		sed 's/\.theme$//' | sort -u
+	local -a dirs=("$SHARE/themes")
+	# find fails on a missing directory, and the picker would take that failure
+	# for a cancelled choice.
+	[[ ! -d $USER_THEMES ]] || dirs+=("$USER_THEMES")
+	find "${dirs[@]}" -name '*.theme' -printf '%f\n' | sed 's/\.theme$//' | sort -u
 }
 
 declare -A T
@@ -261,7 +264,11 @@ new() {
 choose() {
 	local before picked
 	before=$(current)
-	picked=$(list | fzf --header='Enter: keep   Esc: cancel' --prompt='theme ❯ ' \
+	# The current theme comes first, because the picker previews its first line.
+	picked=$({
+		echo "$before"
+		list | awk -v current="$before" '$0 != current'
+	} | fzf --header='Enter: keep   Esc: cancel' --prompt='theme ❯ ' \
 		--preview='cui-theme show {}' --preview-window=right,55% \
 		--bind='focus:execute-silent(cui-theme preview {})') || picked=$before
 	apply "$picked"

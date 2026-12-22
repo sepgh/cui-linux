@@ -24,6 +24,7 @@
 | `cui-ssh` | [The session over SSH](ssh.md) |
 | `cui-screens` | [Screens and saved layouts](monitors.md) |
 | `cui-doctor` | [Health check](doctor.md) |
+| `cui-monitor` | btop with every box |
 | `cui-power` | Brightness, power profile, lock, suspend, power off |
 | `cui-bluetooth`, `cui-services` | Menus for Bluetooth and systemd |
 | `cui-osd` | Volume and brightness with an on-screen bar |

@@ -35,7 +35,7 @@ terminal|New terminal|NewPane;|exec foot
 files|File manager|pane:yazi|pane:yazi
 editor|Neovim|pane:nvim|pane:nvim
 git|Lazygit|pane:lazygit|pane:lazygit
-monitor|System monitor|pane:btop --preset 2|pane:btop --preset 2
+monitor|System monitor|pane:cui-monitor|pane:cui-monitor
 theme|Choose a theme|pane:cui-theme|pane:cui-theme
 network|Wi-Fi and connections|pane:nmtui|pane:nmtui
 audio|Volume and outputs|pane:pulsemixer|pane:pulsemixer

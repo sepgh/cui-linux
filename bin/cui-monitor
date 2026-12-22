@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# btop with every box, for a large pane. btop saves the boxes shown last, so this
+# view has its own copy of the settings; otherwise the small btop on the home
+# screen would start with boxes that do not fit.
+set -euo pipefail
+
+CONFIG=${XDG_CONFIG_HOME:-$HOME/.config}/btop
+OWN=${XDG_STATE_HOME:-$HOME/.local/state}/cui/monitor
+
+mkdir -p "$OWN/btop"
+ln -sfn "$CONFIG/themes" "$OWN/btop/themes"
+if [[ -r $CONFIG/btop.conf ]]; then
+	sed 's/^shown_boxes = .*/shown_boxes = "cpu mem net proc"/' "$CONFIG/btop.conf" >"$OWN/btop/btop.conf"
+fi
+XDG_CONFIG_HOME=$OWN exec btop "$@"

@@ -1,7 +1,7 @@
 # Icon	Name	Comment	Command	Needs (tab-separated; Needs is optional; missing programs are hidden)
 󰉋	Files	Yazi file manager	yazi
 	Editor	Neovim	nvim
-󰍛	Monitor	CPU, memory, processes	btop --preset 2
+󰍛	Monitor	CPU, memory, processes	cui-monitor
 󰊢	Git	Lazygit	lazygit
 󰏘	Theme	Change the look of everything	cui-theme
 󰖩	Network	Wi-Fi and connections	nmtui

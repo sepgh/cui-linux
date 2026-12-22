@@ -202,6 +202,31 @@ $vm key meta_l-slash
 sleep 2
 check "Super+/ opens the shortcut list" guest "pgrep -u tester -f 'shortcuts'"
 $vm key esc
+$vm key meta_l-t
+sleep 2
+$vm key down
+sleep 1
+$vm key ret
+sleep 2
+check "Enter keeps the chosen theme" guest "grep -x ember ~/.config/cui/current-theme && grep -x 'background=14110f' ~/.config/cui/theme/foot.ini"
+$vm key meta_l-t
+sleep 2
+check "the picker starts at the current theme" guest "grep -x 'background=14110f' ~/.config/cui/theme/foot.ini"
+$vm key down
+sleep 1
+$vm key esc
+sleep 2
+check "Esc goes back to the theme before" guest "grep -x ember ~/.config/cui/current-theme"
+guest "cui-theme apply aurora"
+$vm key meta_l-spc
+sleep 2
+$vm type monitor
+$vm key ret
+sleep 2
+check "palette starts the chosen tool" guest "test \$(pgrep -c -u tester -x btop) = 2"
+$vm key q
+sleep 1
+check "the large monitor leaves the home screen alone" guest "grep -x 'shown_boxes = \"cpu proc\"' ~/.config/btop/btop.conf"
 check "every theme is valid and readable" guest "for t in \$(cui-theme list); do cui-theme check \$t || exit 1; done"
 check "default shortcuts are valid" guest "cui-keys check"
 check "theme can be created and applied" guest "cui-theme new smoke ember && cui-theme apply smoke && grep -x 'background=14110f' ~/.config/cui/theme/foot.ini"
