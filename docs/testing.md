@@ -1,9 +1,18 @@
 # Testing
 
-    tests/lint.sh            shellcheck and formatting
+    tests/lint.sh            shellcheck, formatting, themes, shortcuts, links
     tests/smoke.sh minimal   full install and login test in the VM
     tests/smoke.sh gui       the same with --gui
+    tests/smoke.sh server    the same with --server
     tests/screenshots.sh     retake docs/screenshots (after a --gui install)
+
+Each smoke test also opens the session over SSH, drops the connection, returns to
+it, and ends by uninstalling. The `gui` test plugs a second screen in and out.
+GitHub runs `tests/lint.sh` on every push; the VM tests run only on your computer.
+
+To run several at once, give each its own directory and port, for example
+`CUI_VM_DIR=~/.cache/cui-vm-2 CUI_VM_PORT=2223`, with `base.qcow2`,
+`id_ed25519` and `id_ed25519.pub` linked from the first.
 
 ## Test VM
 
@@ -28,13 +37,16 @@ with password `tester` and passwordless sudo. SSH listens on 127.0.0.1 only.
 
 ## What the VM cannot show
 
-- Wi-Fi, vendor firmware and Bluetooth, including Bluetooth audio
+- Real Wi-Fi cards, vendor firmware and Bluetooth, including Bluetooth audio.
+  Joining a WPA2 network was tested by hand with a simulated card.
 - Brightness, lid, battery and power profiles
 - Real suspend and resume. The virtual display does not come back after S3, and
   one test VM crashed shortly after waking. Locking before sleep was tested with
   the kernel's `pm_test` mode, which stops before the hardware sleeps.
 - GPU-accelerated rendering. The VM renders in software, which uses more memory
   and can leave stale frames in Sway screenshots.
+- Real monitors, docks and the lid switch. The second screen is a virtual one that
+  the kernel switches on and off.
 - Audible sound
 
 Check these by hand on a real laptop. For the lock, close the lid, open it, and

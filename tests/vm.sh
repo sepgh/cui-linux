@@ -7,6 +7,7 @@ VM=${CUI_VM_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/cui-linux-vm}
 PORT=${CUI_VM_PORT:-2222}
 RAM=${CUI_VM_RAM:-3072}
 CUI_VM_SIZE=${CUI_VM_SIZE:-1280x800}
+HEADS=${CUI_VM_HEADS:-1}
 BASE=$VM/base.qcow2
 OVERLAY=$VM/overlay.qcow2
 PIDFILE=$VM/qemu.pid
@@ -27,9 +28,13 @@ Usage: tests/vm.sh COMMAND
   push           copy the repo to ~/cui-linux in the VM
   key KEY...     press keys, e.g. key ret ctrl-g alt-spc
   type TEXT      type text on the VM keyboard
-  shot FILE      save a PNG screenshot
+  shot FILE [N]  save a PNG screenshot, optionally of screen N (from 0)
+  screen N on|off  plug in or unplug screen N (needs CUI_VM_HEADS=2 at start)
+  click          left-click where the mouse pointer is
+  mouse DX DY    move the mouse pointer
+  tty [CMD...]   like ssh, with a 150x45 terminal even when run from a script
   status         show whether the VM is running
-Environment: CUI_ISO CUI_VM_DIR CUI_VM_PORT CUI_VM_RAM CUI_VM_SIZE
+Environment: CUI_ISO CUI_VM_DIR CUI_VM_PORT CUI_VM_RAM CUI_VM_SIZE CUI_VM_HEADS
 USAGE
 }
 
@@ -58,9 +63,10 @@ find_iso() {
 	echo "${isos[-1]}"
 }
 
+# vmport=off: its absolute mouse would ignore the relative moves of cmd "mouse".
 qemu() {
-	qemu-system-x86_64 -name cui-linux-test -machine q35,accel=kvm -cpu host -smp 4 -m "$RAM" \
-		-device "virtio-vga,xres=${CUI_VM_SIZE%x*},yres=${CUI_VM_SIZE#*x}" -display none -device virtio-rng-pci \
+	qemu-system-x86_64 -name cui-linux-test -machine q35,accel=kvm,vmport=off -cpu host -smp 4 -m "$RAM" \
+		-device "virtio-vga,xres=${CUI_VM_SIZE%x*},yres=${CUI_VM_SIZE#*x},max_outputs=$HEADS,id=gpu" -display none -device virtio-rng-pci \
 		-audiodev none,id=snd0 -device intel-hda -device hda-duplex,audiodev=snd0 \
 		-monitor "unix:$MONITOR,server,nowait" -pidfile "$PIDFILE" "$@"
 }
@@ -199,12 +205,32 @@ cmd_shot() {
 	local out
 	out=$(realpath -m "$1")
 	rm -f "$out"
-	monitor "screendump $out -f png"
+	monitor "screendump $out -f png gpu ${2:-0}"
 	for _ in $(seq 20); do
 		[[ -s $out ]] && return
 		sleep 0.1
 	done
 	die "no screenshot written"
+}
+
+# The kernel can force a connector on or off, which is what a cable does.
+cmd_screen() {
+	[[ $# -eq 2 && $1 =~ ^[0-9]$ && $2 =~ ^(on|off)$ ]] || die "usage: screen N on|off"
+	# Triggered events lack the HOTPLUG property that compositors look for.
+	vm_ssh "echo 'ACTION==\"change\", SUBSYSTEM==\"drm\", ENV{HOTPLUG}=\"1\"' |
+			sudo install -D -m 644 /dev/stdin /run/udev/rules.d/99-screen.rules
+		sudo udevadm control --reload
+		echo $2 | sudo tee /sys/class/drm/card0-Virtual-$(($1 + 1))/status >/dev/null
+		cat /sys/class/drm/card0-Virtual-$(($1 + 1))/modes >/dev/null
+		sudo udevadm trigger --action=change /sys/class/drm/card0"
+}
+
+# shellcheck disable=SC2016 # expanded by the shell that socat starts
+cmd_tty() {
+	local command size='rows 45 cols 150'
+	printf -v command '%q ' ssh -tt "${SSH_OPTS[@]}" -p "$PORT" tester@127.0.0.1 "$@"
+	TERM=xterm-256color CUI_TTY="stty $size; exec $command" \
+		socat - 'SYSTEM:eval "$CUI_TTY",pty,setsid,ctty,stderr'
 }
 
 cmd=${1:-help}
@@ -213,7 +239,15 @@ case $cmd in
 build | start | stop | wait | push) "cmd_$cmd" ;;
 reset) cmd_reset "$@" ;;
 key) cmd_key "$@" ;;
-type | shot | save)
+shot) cmd_shot "${@:?shot needs a file}" ;;
+screen) cmd_screen "$@" ;;
+mouse) monitor "mouse_move ${1:?} ${2:?}" ;;
+click)
+	monitor "mouse_button 1"
+	monitor "mouse_button 0"
+	;;
+tty) cmd_tty "$@" ;;
+type | save)
 	[[ $# -eq 1 ]] || die "$cmd needs one argument"
 	"cmd_$cmd" "$1"
 	;;

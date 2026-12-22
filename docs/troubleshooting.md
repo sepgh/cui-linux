@@ -1,5 +1,8 @@
 # Troubleshooting
 
+Start with `cui-doctor`. It checks the usual suspects and gives hints; see
+[Health check](doctor.md).
+
 **Login returns to the login screen.** Press `Ctrl+Alt+F2`, log in on the text
 console and read `~/.local/state/cui/session.log`. The system side is in
 `journalctl -b -u greetd`.

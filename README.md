@@ -12,6 +12,9 @@ away.
   single small file.
 - **Shortcuts that stay out of the way.** They use the `Super` key, so Neovim,
   Yazi and the shell keep all of theirs. One file changes them.
+- **Also over SSH.** The same workspace, still running when the connection drops.
+- **Keyboard first, mouse welcome.** Click, scroll and drag work everywhere,
+  including over SSH.
 - **Small.** About 400 MB of memory after login in the test VM.
 - **Plain Debian.** APT is the only package manager. Zellij, Yazi and one icon
   font are not in Debian, so they come from pinned, checksum-verified releases.
@@ -45,6 +48,7 @@ use `apt install git`, and later start the script as root with
     sudo ./install.sh --dry-run     # shows every change, makes none
     sudo ./install.sh               # the terminal session
     sudo ./install.sh --gui         # the same, plus an optional Sway desktop
+    sudo ./install.sh --server      # only the tools and the SSH session
 
 **4. Reboot** with `sudo reboot` and log in. NetworkManager takes over the
 network now. If Wi-Fi is not connected, press `Super+n` and join it again.
@@ -53,6 +57,17 @@ You can run the script again at any time, for example after `git pull`. It
 changes only what is out of date, keeps configuration files you edited, and
 saves anything it replaces in `/var/lib/cui-linux/backups/`. The log is
 `/var/log/cui-linux-install.log`.
+
+**5. Check the hardware** with `cui-doctor`. It reports missing firmware and
+problems with Wi-Fi, sound, graphics and sleep.
+
+### Remove it
+
+    sudo ./uninstall.sh --dry-run
+    sudo ./uninstall.sh
+
+This puts back the files that were replaced and removes the ones that were added.
+Files you edited and Debian packages stay.
 
 ## First steps
 
@@ -71,6 +86,37 @@ To set your own shortcuts, edit `~/.config/cui/keys.conf` and run
 `cui-keys apply`. See [Shortcuts](docs/shortcuts.md).
 
 ![Shortcut list](docs/screenshots/shortcuts.png)
+
+## Why Sway is optional
+
+The standard session shows one full-screen terminal, and Zellij divides it into
+panes. That is enough for terminal work. A graphical app, such as a browser,
+covers the terminal until you close it.
+
+[Sway](https://swaywm.org) is a tiling window manager: it places every window,
+terminal or graphical, side by side. `--gui` adds it as a second choice on the
+login screen. The terminal session stays the default.
+
+| | Terminal session | Sway session |
+| --- | --- | --- |
+| Graphical apps | One at a time, full screen | Side by side with everything else |
+| Several screens | One screen, or one picture stretched over all | Separate content on each, with saved layouts |
+| Laptop volume and brightness keys | No; use `Super` shortcuts | Yes |
+| Screenshots, notifications, screen sharing | No | Yes |
+| Automatic lock when idle | No | After 10 minutes |
+| Theme and shortcuts | The same | The same |
+
+It is optional because it is not needed for terminal work, and it adds packages
+to install and keep updated. Choose `--gui` if you use a browser next to your
+terminal or work with several monitors. You can add it later by running
+`sudo ./install.sh --gui`.
+
+## Over SSH
+
+    ssh -t you@computer cui-ssh
+
+opens the workspace on another computer, or returns to the one you left there.
+See [SSH](docs/ssh.md).
 
 ## Themes
 
@@ -101,6 +147,8 @@ All screenshots are taken in the test VM by `tests/screenshots.sh`.
 
 - In the terminal session a graphical app covers the screen until you close it.
   Choose Sway with `F3` at login to see windows side by side.
+- With several screens, the terminal session uses the one connected last. Sway uses
+  all of them. See [Several screens](docs/monitors.md).
 - There is no automatic login, and the screen locks before the computer sleeps.
 - `Ctrl+Alt+F2` always opens a plain text console, except while locked.
 
@@ -108,7 +156,11 @@ All screenshots are taken in the test VM by `tests/screenshots.sh`.
 
 | Page | Contents |
 | --- | --- |
-| [Shortcuts](docs/shortcuts.md) | Defaults, and how to change them |
+| [Shortcuts](docs/shortcuts.md) | Defaults, how to change them, and the mouse |
+| [SSH](docs/ssh.md) | The session over SSH, and `--server` |
+| [Several screens](docs/monitors.md) | Monitors, docks and saved layouts |
+| [Remote desktop](docs/remote-desktop.md) | Screen sharing, RDP and VNC |
+| [Health check](docs/doctor.md) | What `cui-doctor` checks |
 | [Themes](docs/themes.md) | Included themes, making your own, design sources |
 | [Troubleshooting](docs/troubleshooting.md) | Login, network, apps, undoing changes |
 | [Memory](docs/memory.md) | How memory is measured, and results |

@@ -1,0 +1,203 @@
+#!/usr/bin/env bash
+# Screens: arrange, save layouts, and move between them. See docs/monitors.md.
+set -euo pipefail
+
+CONFIG=${XDG_CONFIG_HOME:-$HOME/.config}
+PROFILES=$CONFIG/kanshi/profiles
+MODE_FILE=$CONFIG/cui/screens
+
+usage() {
+	cat <<USAGE
+Usage: cui-screens               menu
+       cui-screens list          show connected screens
+       cui-screens mode one|all  terminal session: use the newest screen only,
+                                 or stretch over all (from the next login)
+  In Sway:
+       cui-screens save NAME     remember this layout for these screens
+       cui-screens forget NAME   delete a saved layout
+       cui-screens on|off SCREEN switch a screen on or off
+       cui-screens next          go to the next screen
+       cui-screens send          send the window to the next screen
+       cui-screens send-workspace
+USAGE
+}
+
+die() {
+	echo "cui-screens: $*" >&2
+	exit 1
+}
+
+in_sway() { [[ -n ${SWAYSOCK:-} ]]; }
+need_sway() { in_sway || die "this works in the Sway session only"; }
+outputs() { swaymsg -t get_outputs --raw; }
+
+mode() {
+	local mode=one
+	[[ ! -r $MODE_FILE ]] || mode=$(<"$MODE_FILE")
+	[[ $mode == all ]] || mode=one
+	echo "$mode"
+}
+
+set_mode() {
+	[[ $1 == one || $1 == all ]] || die "use: cui-screens mode one|all"
+	mkdir -p "$(dirname "$MODE_FILE")"
+	echo "$1" >"$MODE_FILE"
+	echo "The terminal session uses $1 screen(s) from the next login."
+}
+
+list() {
+	if in_sway; then
+		outputs | jq -r '.[] | "\(.name)\t\(if .active then "\(.current_mode.width)x\(.current_mode.height) at \(.rect.x),\(.rect.y) scale \(.scale)" else "off" end)\t\(.make) \(.model)"'
+	elif [[ -n ${WAYLAND_DISPLAY:-} ]] && command -v wlr-randr >/dev/null; then
+		wlr-randr
+		echo "Terminal session mode: $(mode)"
+	else
+		die "no graphical session here"
+	fi
+}
+
+# Name of the active screen after the focused one, from left to right.
+next_screen() {
+	outputs | jq -er '[.[] | select(.active)] | sort_by(.rect.x, .rect.y)
+		| (map(.focused) | index(true) // 0) as $i | if length > 1 then .[($i + 1) % length].name else empty end' ||
+		die "only one screen is on"
+}
+
+go_next() {
+	local name
+	name=$(next_screen)
+	case $1 in
+	next) swaymsg -q "focus output \"$name\"" ;;
+	send) swaymsg -q "move container to output \"$name\"; focus output \"$name\"" ;;
+	send-workspace) swaymsg -q "move workspace to output \"$name\"" ;;
+	esac
+}
+
+switch() {
+	local state=$1 name=$2 active
+	outputs | jq -e --arg n "$name" 'any(.[]; .name == $n)' >/dev/null || die "no such screen: $name"
+	if [[ $state == off ]]; then
+		active=$(outputs | jq --arg n "$name" '[.[] | select(.active and .name != $n)] | length')
+		((active > 0)) || die "$name is the only screen that is on"
+		state=disable
+	else
+		state=enable
+	fi
+	swaymsg -q "output \"$name\" $state"
+}
+
+# kanshi applies saved layouts. It does not start without any, so it runs only
+# while there are some.
+restore() {
+	if ! compgen -G "$PROFILES/*" >/dev/null; then
+		pkill -u "$UID" -x kanshi || true
+	elif pgrep -u "$UID" -x kanshi >/dev/null; then
+		kanshictl reload
+	else
+		setsid --fork kanshi </dev/null >/dev/null 2>&1
+	fi
+}
+
+valid_name() { [[ $1 =~ ^[A-Za-z0-9][A-Za-z0-9_-]*$ ]] || die "layout names use letters, digits, - and _"; }
+
+# Screens are saved by make, model and serial number, because names such as
+# DP-3 can change with the port or the dock.
+save() {
+	valid_name "$1"
+	local text
+	text=$(outputs | jq -r --arg name "$1" '
+		def id: if (.make // "Unknown") == "Unknown" and (.serial // "Unknown") == "Unknown" then .name
+			else "\(.make) \(.model) \(.serial)" end;
+		"profile \($name) {",
+		(.[] | "\toutput \"\(id | gsub("\""; ""))\" " + (if .active then
+			"enable mode \(.current_mode.width)x\(.current_mode.height)@\(.current_mode.refresh / 1000)Hz position \(.rect.x),\(.rect.y) scale \(.scale) transform \(.transform)"
+			else "disable" end)),
+		"}"')
+	mkdir -p "$PROFILES"
+	printf '%s\n' "$text" >"$PROFILES/$1"
+	restore
+	echo "Saved layout $1. It is used whenever exactly these screens are connected."
+}
+
+forget() {
+	local name=$1
+	valid_name "$name"
+	[[ -f $PROFILES/$name ]] || die "no saved layout named $name"
+	rm -f -- "${PROFILES:?}/${name:?}"
+	restore
+}
+
+# Lid closed with another screen on: carry on there. Called by Sway.
+lid() {
+	local internal
+	internal=$(outputs | jq -r '[.[] | select(.name | test("^(eDP|LVDS|DSI)"))][0].name // empty')
+	[[ -n $internal ]] || return 0
+	if [[ $1 == closed ]]; then
+		(switch off "$internal") 2>/dev/null || true
+	else
+		switch on "$internal"
+		restore
+	fi
+}
+
+menu() {
+	local -a items=()
+	local name active picked
+	if in_sway; then
+		! command -v wdisplays >/dev/null || items+=("arrange  Move, scale and rotate screens")
+		items+=("save  Remember this layout")
+		while IFS=$'\t' read -r name active; do
+			if [[ $active == true ]]; then items+=("off $name"); else items+=("on $name"); fi
+		done < <(outputs | jq -r '.[] | [.name, .active] | @tsv')
+		[[ ! -d $PROFILES ]] || while IFS= read -r name; do items+=("forget $name"); done < <(ls "$PROFILES")
+	else
+		items=("mode one  Terminal session on the newest screen only"
+			"mode all  Terminal session stretched over all screens")
+	fi
+	picked=$(printf '%s\n' "${items[@]}" | fzf --prompt='screens ❯ ' --no-multi) || exit 0
+	case $picked in
+	arrange*) setsid --fork wdisplays </dev/null >/dev/null 2>&1 ;;
+	save*)
+		read -rp "Name for this layout: " name
+		save "$name"
+		sleep 2
+		;;
+	mode*)
+		read -r _ name _ <<<"$picked"
+		set_mode "$name"
+		sleep 2
+		;;
+	*) "$0" "${picked%% *}" "${picked#* }" ;;
+	esac
+}
+
+case ${1:-} in
+"") menu ;;
+list) list ;;
+mode) if [[ $# -gt 1 ]]; then set_mode "$2"; else mode; fi ;;
+-h | --help | help) usage ;;
+next | send | send-workspace)
+	need_sway
+	go_next "$1"
+	;;
+save | forget)
+	need_sway
+	"$1" "${2:?needs a name}"
+	;;
+on | off)
+	need_sway
+	switch "$1" "${2:?needs a screen name}"
+	;;
+restore) # run by Sway at login
+	need_sway
+	restore
+	;;
+lid)
+	need_sway
+	lid "${2:?needs open or closed}"
+	;;
+*)
+	usage >&2
+	exit 2
+	;;
+esac

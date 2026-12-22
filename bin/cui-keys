@@ -40,6 +40,7 @@ theme|Choose a theme|pane:cui-theme|pane:cui-theme
 network|Wi-Fi and connections|pane:nmtui|pane:nmtui
 audio|Volume and outputs|pane:pulsemixer|pane:pulsemixer
 bluetooth|Bluetooth devices|pane:cui-bluetooth|pane:cui-bluetooth
+screens|Screens and layouts|pane:cui-screens|pane:cui-screens
 services|systemd services|pane:cui-services|pane:cui-services
 power|Power menu|pane:cui-power|pane:cui-power
 lock|Lock the screen|osd:cui-power lock|exec swaylock --daemonize --config ~/.config/cui/theme/swaylock
@@ -65,6 +66,9 @@ brightness-up|Brighter|osd:cui-osd brightness-up|exec cui-osd brightness-up
 brightness-down|Darker|osd:cui-osd brightness-down|exec cui-osd brightness-down
 split|Split direction (Sway)||split toggle
 tabbed|Tabbed layout (Sway)||layout toggle tabbed split
+screen-next|Go to the next screen (Sway)||exec cui-screens next
+screen-send|Send window to the next screen (Sway)||exec cui-screens send
+screen-send-workspace|Send workspace to the next screen (Sway)||exec cui-screens send-workspace
 screenshot|Copy a screenshot of a region (Sway)||exec cui-osd screenshot
 ACTIONS
 	local n
@@ -256,12 +260,14 @@ write_if_changed() {
 }
 
 apply() {
-	local changed=0
+	local changed=0 file
 	validate || die "nothing was changed; fix the lines above"
 	if write_if_changed "$ZELLIJ_OUT" "$(render_zellij)"; then changed=1; fi
 	if write_if_changed "$SWAY_OUT" "$(render_sway)"; then changed=1; fi
 	((changed)) || return 0
-	[[ ! -f $CONFIG/zellij/config.kdl ]] || touch "$CONFIG/zellij/config.kdl"
+	for file in "$CONFIG"/zellij/{config,ssh}.kdl; do
+		[[ ! -f $file ]] || touch "$file"
+	done
 	[[ -z ${SWAYSOCK:-} ]] || swaymsg -q reload || true
 }
 

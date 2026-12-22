@@ -41,6 +41,8 @@ install_packages() {
 	for pkg in "${wanted[@]}"; do
 		is_installed "$pkg" || missing+=("$pkg")
 	done
+	# uninstall.sh needs to know that the login screen is ours.
+	if ((LEGACY)) && is_installed greetd && ! is_recorded greetd; then record package - greetd; fi
 	if ((${#missing[@]} == 0)); then
 		info "All ${#wanted[@]} Debian packages already installed"
 		return 0
@@ -49,6 +51,7 @@ install_packages() {
 	run apt-get update
 	run env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
 		-o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold "${missing[@]}"
+	for pkg in "${missing[@]}"; do record package - "$pkg"; done
 }
 
 # The stamp lists the archive hash and the hash of every installed file, so a
@@ -62,6 +65,7 @@ upstream_current() {
 install_upstream() {
 	local name version sha url dir archive
 	while read -r name version sha url; do
+		if [[ $name == nerd-symbols && $PROFILE == server ]]; then continue; fi
 		if upstream_current "$name" "$sha"; then
 			info "$name $version already installed"
 			continue

@@ -1,7 +1,4 @@
 # System
-sudo
-ca-certificates
-curl
 dbus-user-session
 libpam-systemd
 polkitd
@@ -27,8 +24,8 @@ pulsemixer
 greetd
 tuigreet
 cage
+wlr-randr
 foot
-foot-terminfo
 libgl1-mesa-dri
 wl-clipboard
 xdg-utils
@@ -40,22 +37,7 @@ kbd
 fonts-jetbrains-mono
 fonts-noto-color-emoji
 
-# Terminal tools
-neovim
-btop
-lazygit
-git
-fzf
-ripgrep
-fd-find
-bat
-jq
-less
-file
-man-db
-
 # Yazi preview helpers
-7zip
 poppler-utils
 ffmpegthumbnailer
 ffmpeg

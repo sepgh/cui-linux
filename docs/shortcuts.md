@@ -16,6 +16,7 @@ Press `Super+/` at any time to search the shortcuts that are active now.
 | `Super+e` `i` `g` `m` | Files, Neovim, Lazygit, system monitor |
 | `Super+t` | Choose a theme |
 | `Super+n` `a` `b` | Network, audio, Bluetooth |
+| `Super+d` | Screens and layouts |
 | `Super+p` | Power menu |
 | `Super+Escape` | Lock |
 | `Super+Shift+e` | Log out |
@@ -24,6 +25,9 @@ Press `Super+/` at any time to search the shortcuts that are active now.
 | `Super+c`, `Super+1`-`9` | New tab, go to tab (workspaces in Sway) |
 | `Super+=` `-` `0` | Volume up, down, mute |
 | `Super+]` `[` | Brightness up, down |
+
+`Super+.`, `Super+Shift+.` and `Super+,` move between [screens](monitors.md) in
+Sway.
 
 Sway adds `Super+Shift+1`-`5` (send window to workspace), `Super+v` (split
 direction), `Super+s` (tabs), `Super+Shift+c` (reload), `Print` (screenshot) and
@@ -38,7 +42,7 @@ over them:
     # Open a command in a floating pane
     Super+w = run nvim ~/notes.md
     # Start a graphical program
-    Super+d = open mousepad
+    Super+u = open mousepad
     # Move an action to another key
     Super+x = close
     Super+q = none
@@ -66,6 +70,22 @@ bottom bar then shows the keys: `p` panes, `t` tabs, `r` resize, `s` scroll and
 search. `Ctrl+g` again locks it.
 
 Select text with the mouse to copy it. `Ctrl+Shift+v` pastes.
+
+## Mouse
+
+The keyboard reaches everything, but the mouse works too, also over SSH:
+
+| Do | Result |
+| --- | --- |
+| Click a pane or tab | Go to it |
+| Scroll | Scroll the output, list or file |
+| Drag over text | Select and copy it |
+| Drag a floating pane's border | Move it |
+| Click in Yazi, btop, Lazygit, Neovim or the palette | Select, open or press |
+
+Hold `Shift` to let the terminal itself select text. In Sway, hold `Super` and
+drag to move a floating window, or drag with the right button to resize it. nmtui
+and the text consoles (`Ctrl+Alt+F2`) have no mouse support.
 
 ## Always available
 

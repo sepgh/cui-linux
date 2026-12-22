@@ -36,9 +36,13 @@ log=$XDG_STATE_HOME/cui/session.log
 case $mode in
 tui)
 	export XDG_CURRENT_DESKTOP=cage XDG_SESSION_DESKTOP=cage
+	# On several screens, use the newest one and follow it as screens come and
+	# go. Stretching over all of them is the alternative (see cui-screens).
+	screens=last
+	if [[ $(cui-screens mode) == all ]]; then screens=extend; fi
 	# -d asks apps not to draw title bars, which cage would leave as a blank strip.
 	# -s keeps Ctrl+Alt+F1..F6 working, so a text console is always reachable.
-	exec cage -d -s -- "$0" inside-cage >"$log" 2>&1
+	exec cage -m "$screens" -d -s -- "$0" inside-cage >"$log" 2>&1
 	;;
 inside-cage)
 	# Let D-Bus and systemd user services open windows on this display.

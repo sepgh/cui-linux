@@ -8,6 +8,14 @@ case $- in *i*) ;; *) return ;; esac
 alias bat=batcat fd=fdfind lg=lazygit v=nvim
 eval "$(fzf --bash)"
 
+# Open the session at SSH logins, if "cui-ssh autostart on" was chosen. Commands,
+# scp, rsync and git never get here, because their shell is not interactive.
+# Leaving the session, or a failure to start it, returns to this shell.
+if [[ -n ${SSH_TTY:-} && -z ${ZELLIJ:-} && -z ${CUI_NO_AUTOSTART:-} && $SHLVL -eq 1 && ${TERM:-dumb} != dumb &&
+	-e ${XDG_CONFIG_HOME:-$HOME/.config}/cui/ssh-autostart ]]; then
+	cui-ssh
+fi
+
 # Two-line prompt: directory and Git branch, then an arrow that turns red after
 # a failed command.
 __cui_prompt() {

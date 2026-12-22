@@ -50,7 +50,12 @@ configure_login() {
 	put_dir /etc/systemd/system/greetd.service.d
 	put_file "$REPO/etc/greetd-colors.conf" /etc/systemd/system/greetd.service.d/50-cui-colors.conf 644
 	enable_unit greetd.service
-	[[ $(systemctl get-default) == graphical.target ]] || run systemctl set-default graphical.target
+	local target
+	target=$(systemctl get-default)
+	if [[ $target != graphical.target ]]; then
+		run systemctl set-default graphical.target
+		record target - "$target"
+	fi
 }
 
 configure_user() {

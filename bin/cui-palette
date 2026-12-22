@@ -11,11 +11,12 @@ MAX_RECENT=15
 # Entries are tab-separated: ID, type, name, comment, command or .desktop path, icon.
 # Types: tui (run in this terminal), gui (launch detached).
 list_tools() {
-	local icon name comment command
+	local icon name comment command needs
 	[[ -r $CONFIG ]] || return 0
-	while IFS=$'\t' read -r icon name comment command; do
+	while IFS=$'\t' read -r icon name comment command needs; do
 		[[ -n $command && $icon != \#* ]] || continue
 		command -v "${command%% *}" >/dev/null || continue
+		[[ -z $needs ]] || command -v "$needs" >/dev/null || continue
 		printf 'tool:%s\ttui\t%s\t%s\t%s\t%s\n' "$name" "$name" "$comment" "$command" "$icon"
 	done <"$CONFIG"
 }

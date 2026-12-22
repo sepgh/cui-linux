@@ -21,7 +21,11 @@ put_dotfile() {
 	local src=$1 dest=$2 owner=$3 stamp=$STATE_DIR/dotfiles$2 new current
 	new=$(sha256sum <"$src")
 	if [[ -f $stamp ]]; then
-		[[ $(<"$stamp") != "$new" ]] || return 0
+		if [[ $(<"$stamp") == "$new" ]]; then
+			# Unedited files that predate the manifest; edited ones stay the user's.
+			[[ $(sha256sum <"$dest" 2>/dev/null) != "$new" ]] || record_existing "$dest"
+			return 0
+		fi
 		current=$(sha256sum <"$dest" 2>/dev/null || true)
 		if [[ $current != "$(<"$stamp")" ]]; then
 			warn "$dest was edited; keeping it. New version: $src"
@@ -37,9 +41,14 @@ put_dotfile() {
 install_dotfiles() {
 	local home=$1 owner=$2 rel
 	while IFS= read -r -d '' rel; do
-		if [[ $rel == .config/sway/* && $PROFILE != gui ]]; then continue; fi
+		case $PROFILE:$rel in
+		server:.config/foot/*) continue ;;
+		gui:*) ;;
+		*:.config/sway/* | *:.config/kanshi/*) continue ;;
+		esac
 		put_dotfile "$REPO/dotfiles/$rel" "$home/$rel" "$owner"
 	done < <(cd "$REPO/dotfiles" && find . -type f -printf '%P\0' | sort -z)
+	record home - "$home"
 	add_bashrc_line "$home/.bashrc" "$owner"
 }
 

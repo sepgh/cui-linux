@@ -1,0 +1,21 @@
+# Tools shared by every profile. This is all that --server installs.
+sudo
+ca-certificates
+curl
+procps
+foot-terminfo
+7zip
+
+# Terminal tools
+neovim
+btop
+lazygit
+git
+fzf
+ripgrep
+fd-find
+bat
+jq
+less
+file
+man-db

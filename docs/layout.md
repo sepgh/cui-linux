@@ -6,6 +6,7 @@
 | Path | Contents |
 | --- | --- |
 | `install.sh`, `lib/` | Installer |
+| `uninstall.sh` | Undoes the installer |
 | `packages/*.list` | Debian packages for each profile |
 | `packages/upstream.list` | Pinned releases that are not in Debian |
 | `etc/` | System configuration |
@@ -20,6 +21,9 @@
 | `cui-palette` | Command palette. Add tools in `~/.config/cui/palette.tsv` |
 | `cui-theme` | Choose, make and check themes |
 | `cui-keys` | List and load shortcuts |
+| `cui-ssh` | [The session over SSH](ssh.md) |
+| `cui-screens` | [Screens and saved layouts](monitors.md) |
+| `cui-doctor` | [Health check](doctor.md) |
 | `cui-power` | Brightness, power profile, lock, suspend, power off |
 | `cui-bluetooth`, `cui-services` | Menus for Bluetooth and systemd |
 | `cui-osd` | Volume and brightness with an on-screen bar |

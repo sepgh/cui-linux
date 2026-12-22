@@ -38,6 +38,7 @@ Usage: cui-theme                 choose a theme, with live preview
        cui-theme new NAME [FROM] copy a theme into $USER_THEMES
        cui-theme check [NAME]    validate a theme and its text contrast
        cui-theme console [NAME]  print the palette for setvtrgb (login screen)
+       cui-theme colors [NAME]   recolor the terminal this runs in
 USAGE
 }
 
@@ -124,25 +125,40 @@ ansi_palette() {
 		"${T[orange]}" "${T[blue]}" "${T[pink]}" "${T[cyan]}" "${T[text]}"
 }
 
-# Recolor what is already running.
-reload_programs() {
-	local foot child tty i=0 color seq=
+# Escape codes that set the palette, text, background and selection colors.
+terminal_colors() {
+	local i=0 color seq=
 	while read -r color; do
 		seq+="\e]4;$i;$color\e\\\\"
 		i=$((i + 1))
 	done < <(ansi_palette)
 	seq+="\e]10;${T[text]}\e\\\\\e]11;${T[bg]}\e\\\\\e]17;${T[raised]}\e\\\\\e]19;${T[text]}\e\\"
+	printf '%b' "$seq"
+}
+
+# Recolor what is already running.
+reload_programs() {
+	local foot child tty pid file
 	for foot in $(pgrep -u "$UID" -x foot || true); do
 		# The first child holds foot's terminal, so writing there reaches foot
 		# itself even when Zellij is running inside it.
 		child=$(pgrep -P "$foot" | head -n1 || true)
 		tty=$(readlink "/proc/$child/fd/1" 2>/dev/null || true)
-		[[ $tty != /dev/pts/* ]] || printf '%b' "$seq" >"$tty"
+		[[ $tty != /dev/pts/* ]] || terminal_colors >"$tty"
 	done
+	# The same for terminals connected through cui-ssh.
+	if [[ ${CUI_SSH_COLORS:-1} != 0 ]]; then
+		for pid in $(pgrep -u "$UID" -x cui-ssh || true); do
+			tty=$(readlink "/proc/$pid/fd/1" 2>/dev/null || true)
+			[[ $tty != /dev/pts/* ]] || terminal_colors >"$tty"
+		done
+	fi
 	pkill -USR2 -u "$UID" -x btop || true
 	pkill -USR1 -u "$UID" -x nvim || true
 	# Zellij re-reads its themes when config.kdl changes.
-	[[ ! -f $CONFIG/zellij/config.kdl ]] || touch "$CONFIG/zellij/config.kdl"
+	for file in "$CONFIG"/zellij/{config,ssh}.kdl; do
+		[[ ! -f $file ]] || touch "$file"
+	done
 	if [[ -n ${SWAYSOCK:-} ]]; then
 		swaymsg -q reload || true
 		makoctl reload 2>/dev/null || true
@@ -259,6 +275,10 @@ preview) apply "${2:?preview needs a name}" preview ;; # used by the picker
 show) show "${2:-$(current)}" ;;
 check) check "${2:-$(current)}" ;;
 console) console "${2:-$(current)}" ;;
+colors)
+	load "${2:-$(current)}"
+	terminal_colors
+	;;
 new) new "${2:?new needs a name}" "${3:-}" ;;
 -h | --help | help) usage ;;
 *)

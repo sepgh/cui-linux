@@ -1,0 +1,3 @@
+# Screen layouts for Sway. "cui-screens save NAME" writes one file per layout;
+# kanshi applies the one that matches the connected screens.
+include ~/.config/kanshi/profiles/*

@@ -20,10 +20,12 @@ TARGET_USER=
 
 usage() {
 	cat <<USAGE
-Usage: sudo ./install.sh [--minimal | --gui] [--user NAME] [--dry-run]
+Usage: sudo ./install.sh [--minimal | --gui | --server] [--user NAME] [--dry-run]
 
   --minimal    terminal session only (default)
   --gui        also install the optional Sway session and desktop portals
+  --server     tools, themes and the SSH session only: no login screen,
+               sound or graphics, and the network is left alone
   --user NAME  account to configure (default: the user who ran sudo)
   --dry-run    print what would change, without changing anything
   -h, --help   show this help
@@ -36,8 +38,8 @@ parse_args() {
 	local chosen=
 	while (($#)); do
 		case $1 in
-		--minimal | --gui)
-			[[ -z $chosen || $chosen == "$1" ]] || die "--minimal and --gui cannot be combined"
+		--minimal | --gui | --server)
+			[[ -z $chosen || $chosen == "$1" ]] || die "choose one of --minimal, --gui and --server"
 			chosen=$1
 			PROFILE=${1#--}
 			;;
@@ -97,24 +99,33 @@ main() {
 	trap 'warn "failed at ${BASH_SOURCE[0]}:$LINENO; it is safe to fix the cause and re-run"' ERR
 
 	info "$(date -Is) profile=$PROFILE user=$TARGET_USER dry-run=$DRY_RUN"
-	ensure_firmware_source
-	local -a lists=(firmware minimal)
+	local -a lists=(server)
+	if [[ $PROFILE != server ]]; then
+		ensure_firmware_source
+		lists+=(firmware minimal)
+	fi
 	[[ $PROFILE != gui ]] || lists+=(gui)
 	install_packages "${lists[@]}"
 	install_upstream
-	configure_system
-	configure_network
+	if [[ $PROFILE != server ]]; then
+		configure_system
+		configure_network
+	fi
 	install_bin
 	install_dotfiles /etc/skel root:root
 	install_dotfiles "$USER_HOME" "$TARGET_USER:$(id -gn "$TARGET_USER")"
-	configure_user
-	configure_login
+	if [[ $PROFILE != server ]]; then
+		configure_user
+		configure_login
+	fi
 	((UNITS_CHANGED == 0)) || run systemctl daemon-reload
 
 	if ((CHANGES == 0)); then
 		info "Nothing to change"
 	elif [[ $DRY_RUN == 1 ]]; then
 		info "Dry run finished: $CHANGES steps would run"
+	elif [[ $PROFILE == server ]]; then
+		info "Finished. From another computer: ssh -t $TARGET_USER@THIS_COMPUTER cui-ssh"
 	else
 		info "Finished. Reboot to start the new session: sudo reboot"
 		[[ ! -d $BACKUP_DIR ]] || info "Replaced files were saved in $BACKUP_DIR"

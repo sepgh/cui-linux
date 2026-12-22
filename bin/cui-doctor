@@ -1,0 +1,192 @@
+#!/usr/bin/env bash
+# Read-only health report. It leaves out names, addresses and serial numbers,
+# so the output can be shared.
+set -uo pipefail
+
+[[ $# -eq 0 ]] || {
+	echo "Usage: cui-doctor     check this computer; changes nothing"
+	[[ $1 == -h || $1 == --help ]] && exit 0
+	exit 2
+}
+
+problems=0
+section() { printf '\n%s\n' "$1"; }
+ok() { printf '  ok    %s\n' "$*"; }
+note() { printf '  --    %s\n' "$*"; }
+bad() {
+	printf '  FAIL  %s\n' "$1"
+	[[ -z ${2:-} ]] || printf '        %s\n' "$2"
+	problems=$((problems + 1))
+}
+have() { command -v "$1" >/dev/null 2>&1; }
+first() { head -n1 "$1" 2>/dev/null; }
+
+# The kernel log needs extra rights. Ask for them only at a terminal.
+klog=
+klog_read=0
+if [[ $EUID -eq 0 ]] || id -nG | tr ' ' '\n' | grep -xE 'adm|systemd-journal' >/dev/null; then
+	klog=$(journalctl -k -b -o cat --no-pager 2>/dev/null) && klog_read=1
+elif sudo -n true 2>/dev/null || [[ -t 0 && -t 2 ]]; then
+	klog=$(sudo -p 'Password for %p, to read the kernel log: ' journalctl -k -b -o cat --no-pager) && klog_read=1
+fi
+desktop=0
+! have cage || desktop=1
+
+section "System"
+# shellcheck source=/dev/null
+note "$(. /etc/os-release && echo "$PRETTY_NAME"), kernel $(uname -r)"
+note "$(first /sys/class/dmi/id/sys_vendor) $(first /sys/class/dmi/id/product_name)"
+note "$(awk '/MemTotal/ {t = $2} /MemAvailable/ {a = $2} END {printf "%d MiB used of %d MiB", (t - a) / 1024, t / 1024}' /proc/meminfo)"
+failed=$(systemctl --failed --no-legend --plain | awk '{print $1}' | xargs)
+if [[ -z $failed ]]; then ok "no failed services"; else bad "failed services: $failed" "Read: journalctl -b -u NAME"; fi
+used=$(df --output=pcent / | tail -n1 | tr -dc 0-9)
+if ((used < 90)); then ok "disk is $used% full"; else bad "disk is $used% full"; fi
+
+section "Firmware"
+if ((klog_read)); then
+	missing=$(grep -iE 'firmware' <<<"$klog" | grep -iE 'failed to load|not found|error -2' |
+		grep -oE '[A-Za-z0-9_./-]+\.(bin|ucode|fw|sfi|tplg|pnvm|dat|hcd|zst)' | sort -u | head -n 8 | xargs)
+	if [[ -z $missing ]]; then
+		ok "no missing firmware reported"
+	else
+		bad "the kernel could not load: $missing" "Drivers often try several versions. It matters only if that device does not work."
+	fi
+else
+	note "kernel log not readable; run this at a terminal with sudo rights"
+fi
+
+section "Network"
+wifi=0
+for path in /sys/class/net/*; do
+	[[ -d $path/wireless || -e $path/phy80211 ]] || continue
+	wifi=1
+	ok "Wi-Fi card uses driver $(basename "$(readlink -f "$path/device/driver")")"
+done
+if ((! wifi)); then
+	# PCI class 0x0280: a network controller that is not Ethernet.
+	if grep -lE '^0x0280' /sys/bus/pci/devices/*/class >/dev/null 2>&1; then
+		bad "a Wi-Fi card exists, but has no working driver" "Check the Firmware section above."
+	else
+		note "no Wi-Fi card found"
+	fi
+fi
+if have nmcli; then
+	state=$(nmcli -t -f STATE general 2>/dev/null)
+	if [[ $state == connected ]]; then
+		ok "NetworkManager is connected"
+	else
+		bad "NetworkManager: ${state:-not running}" "Join a network with: nmtui"
+	fi
+	((! wifi)) || [[ $(nmcli -t -f WIFI radio) == enabled ]] || bad "Wi-Fi is switched off" "Run: nmcli radio wifi on"
+	((! wifi)) || [[ $(nmcli -t -f WIFI-HW radio) != disabled ]] || bad "Wi-Fi is blocked by a hardware switch"
+fi
+if getent ahosts deb.debian.org >/dev/null; then ok "names resolve"; else bad "names do not resolve"; fi
+
+if ((desktop)); then
+	section "Graphics"
+	drivers=
+	for path in /sys/class/drm/card[0-9]; do
+		[[ -e $path/device/driver ]] || continue
+		drivers+="$(basename "$(readlink -f "$path/device/driver")") "
+	done
+	if [[ -n $drivers ]]; then ok "graphics driver: ${drivers% }"; else bad "no graphics driver loaded"; fi
+	[[ " $drivers" != *" simple"* ]] || bad "basic display driver only; graphics will be slow"
+	if compgen -G '/dev/dri/renderD*' >/dev/null; then
+		ok "render device present"
+	else
+		bad "no render device, so everything is drawn by the CPU"
+	fi
+	screens=0
+	for path in /sys/class/drm/card*-*/status; do
+		[[ $(first "$path") != connected ]] || screens=$((screens + 1))
+	done
+	note "$screens screen(s) connected"
+
+	section "Sound"
+	if have wpctl && status=$(wpctl status 2>/dev/null); then
+		ok "PipeWire is running"
+		sinks=$(sed -n '/Sinks:/,/Sources:/p' <<<"$status" | grep -v 'Dummy Output' | grep -cE '[0-9]+\. ')
+		if ((sinks > 0)); then
+			ok "$sinks sound output(s)"
+		else
+			bad "no sound output" "Newer laptops need firmware-sof-signed; check the Firmware section."
+		fi
+	else
+		bad "PipeWire is not reachable" "Run this as your own user, inside a session."
+	fi
+
+	section "Bluetooth"
+	if ! compgen -G '/sys/class/bluetooth/hci*' >/dev/null; then
+		note "no adapter found"
+	elif systemctl is-active --quiet bluetooth; then
+		ok "adapter found, service running"
+	else
+		bad "adapter found, but the service is not running"
+	fi
+
+	section "Power"
+	if compgen -G '/sys/class/power_supply/BAT*' >/dev/null; then
+		for path in /sys/class/power_supply/BAT*; do
+			full=$(first "$path/energy_full" || first "$path/charge_full")
+			design=$(first "$path/energy_full_design" || first "$path/charge_full_design")
+			health=
+			[[ -z $full || ${design:-0} == 0 ]] || health=", holds $((100 * full / design))% of its original charge"
+			ok "battery at $(first "$path/capacity")%$health"
+		done
+	else
+		note "no battery"
+	fi
+	if compgen -G '/sys/class/backlight/*' >/dev/null; then
+		ok "screen brightness can be changed"
+	else
+		note "no adjustable screen"
+	fi
+	if profile=$(powerprofilesctl get 2>/dev/null); then ok "power profile: $profile"; else note "no power profiles"; fi
+	sleeps=$(first /sys/power/mem_sleep)
+	if [[ $sleeps == *"[deep]"* ]]; then
+		ok "sleep type: deep (S3)"
+	elif [[ -n $sleeps ]]; then
+		note "sleep type: $sleeps. s2idle uses more battery than deep."
+	else
+		note "this computer cannot sleep"
+	fi
+	if systemctl is-enabled --quiet cui-lock-sleep.service 2>/dev/null; then
+		ok "screen locks before sleep"
+	else
+		bad "screen does not lock before sleep" "Run the installer again."
+	fi
+	if ((klog_read)); then
+		slept=$(grep -c 'PM: suspend entry' <<<"$klog")
+		woke=$(grep -c 'PM: suspend exit' <<<"$klog")
+		if ((slept == 0)); then
+			note "has not slept since it was started"
+		elif ((slept == woke)); then
+			ok "slept and woke $slept time(s)"
+		else
+			bad "slept $slept time(s), but woke $woke time(s)"
+		fi
+	fi
+	if grep zram /proc/swaps >/dev/null; then
+		ok "compressed swap is on"
+	else
+		bad "compressed swap is off" "Read: journalctl -u zramswap"
+	fi
+fi
+
+section "cui-linux"
+for tool in zellij yazi; do
+	if have "$tool"; then
+		ok "$("$tool" --version | xargs | cut -d' ' -f1-3 | sed 's/ Version://')"
+	else
+		bad "$tool is missing" "Run the installer again."
+	fi
+done
+if cui-theme check >/dev/null 2>&1; then ok "theme is readable"; else bad "theme problem" "Run: cui-theme check"; fi
+if cui-keys check >/dev/null 2>&1; then ok "shortcuts are valid"; else bad "shortcut problem" "Run: cui-keys check"; fi
+
+echo
+if ((problems)); then
+	echo "$problems problem(s) found. See docs/troubleshooting.md."
+	exit 1
+fi
+echo "No problems found."

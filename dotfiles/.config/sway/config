@@ -39,6 +39,10 @@ bindsym --locked XF86AudioLowerVolume exec cui-osd volume-down
 bindsym --locked XF86AudioMute exec cui-osd volume-mute
 bindsym --locked XF86AudioMicMute exec wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
 
+# With the lid closed, carry on on the other screens.
+bindswitch --reload --locked lid:on exec cui-screens lid closed
+bindswitch --reload --locked lid:off exec cui-screens lid open
+
 bar {
     position top
     height 30
@@ -57,6 +61,8 @@ bar {
 exec swayidle -w timeout 600 'swaylock --daemonize --config ~/.config/cui/theme/swaylock'
 exec mako --config ~/.config/cui/theme/mako
 exec lxpolkit
+# Applies the screen layouts saved with cui-screens.
+exec cui-screens restore
 
 # Debian's snippet here exports the display to D-Bus and systemd user services.
 include /etc/sway/config.d/*
