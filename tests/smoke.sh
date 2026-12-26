@@ -42,6 +42,11 @@ terminal() {
 		sleep "$seconds"
 	} | timeout "$seconds" $vm tty "$@" >"$out/terminal.log" 2>/dev/null || true
 }
+# Wait up to 20 seconds for a list to open or for all to close, because a busy
+# computer can take longer than any fixed pause. Brackets in a pattern keep pgrep
+# from finding the command that contains it.
+opened() { guest "for _ in \$(seq 40); do pgrep -u tester -f '^fzf .*$1' && sleep 1 && exit; sleep 0.5; done; exit 1"; }
+closed() { guest "for _ in \$(seq 40); do pgrep -u tester -x fzf || exit 0; sleep 0.5; done; exit 1"; }
 focused() { guest "zellij --session $1 action list-clients | tail -n1 | grep -w '$2'"; }
 
 ssh_checks() {
@@ -92,6 +97,16 @@ sway_checks() {
 	$vm key ret
 	sleep 8
 	check "Sway runs after login" guest "pgrep -u tester -x sway"
+	$vm key meta_l-t
+	opened "[k]eep" >/dev/null || true
+	$vm key down
+	sleep 3
+	check "theme preview gives no error in Sway" guest "grep -x 'background=14110f' ~/.config/cui/theme/foot.ini && ! pgrep -x swaynag"
+	$vm key ret
+	closed >/dev/null || true
+	sleep 3
+	check "a new theme brings its wallpaper" guest "pgrep -a -x swaybg | grep -F 'wallpaper-14110f' && ! pgrep -x swaynag"
+	in_sway "cui-theme apply aurora"
 	$vm screen 1 on
 	sleep 2
 	check "Sway uses both screens" in_sway "swaymsg -t get_outputs --raw | jq -e 'map(select(.active)) | length == 2'"
@@ -132,7 +147,7 @@ uninstall_checks() {
 	check "text login is back" guest "! systemctl is-active greetd && systemctl is-active getty@tty1"
 	check "no failed units after uninstall" guest "test -z \"\$(systemctl --failed --no-legend)\""
 }
-originals() { guest "sha256sum /etc/network/interfaces /home/tester/.bashrc /etc/skel/.bashrc; systemctl get-default"; }
+originals() { guest "sudo sh -c 'cat /etc/network/interfaces /etc/netplan/* 2>/dev/null | sha256sum'; sha256sum /home/tester/.bashrc /etc/skel/.bashrc; systemctl get-default"; }
 
 finish() {
 	((failures == 0)) || {
@@ -180,6 +195,7 @@ if [[ $profile == server ]]; then
 	finish
 fi
 check "NetworkManager controls the network" guest "nmcli -t -f STATE general | grep -x connected"
+check "login screen uses the theme colors" guest "head -n1 /etc/cui-linux/vtrgb | cmp - /sys/module/vt/parameters/default_red"
 check "zram swap is active" guest "grep zram /proc/swaps"
 check "no autologin" guest "! grep -E '^\[initial_session\]' /etc/greetd/config.toml && ! pgrep -u tester zellij"
 
@@ -203,23 +219,23 @@ sleep 1
 check "mouse click moves the focus" focused home yazi
 $vm key meta_l-j
 $vm key alt-spc
-sleep 2
-check "Alt+Space opens the palette" guest "pgrep -u tester -x fzf"
+check "Alt+Space opens the palette" opened ""
 $vm key esc
-sleep 1
+check "Esc closes the palette" closed
 $vm key meta_l-slash
-sleep 2
-check "Super+/ opens the shortcut list" guest "pgrep -u tester -f 'shortcuts'"
+check "Super+/ opens the shortcut list" opened "[s]hortcuts"
 $vm key esc
+closed >/dev/null || true
 $vm key meta_l-t
-sleep 2
+check "Super+t opens the theme picker" opened "[k]eep"
 $vm key down
 sleep 1
 $vm key ret
 sleep 2
 check "Enter keeps the chosen theme" guest "grep -x ember ~/.config/cui/current-theme && grep -x 'background=14110f' ~/.config/cui/theme/foot.ini"
+closed >/dev/null || true
 $vm key meta_l-t
-sleep 2
+opened "[k]eep" >/dev/null || true
 check "the picker starts at the current theme" guest "grep -x 'background=14110f' ~/.config/cui/theme/foot.ini"
 $vm key down
 sleep 1
@@ -228,7 +244,7 @@ sleep 2
 check "Esc goes back to the theme before" guest "grep -x ember ~/.config/cui/current-theme"
 guest "cui-theme apply aurora"
 $vm key meta_l-spc
-sleep 2
+opened "" >/dev/null || true
 $vm type monitor
 $vm key ret
 sleep 2
