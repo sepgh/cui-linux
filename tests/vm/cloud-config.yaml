@@ -1,0 +1,17 @@
+#cloud-config
+hostname: cuivm
+users:
+  - name: tester
+    gecos: Test User
+    shell: /bin/bash
+    groups: [adm, sudo]
+    sudo: "ALL=(ALL) NOPASSWD:ALL"
+    lock_passwd: false
+    plain_text_passwd: tester
+    ssh_authorized_keys:
+      - @SSH_PUBKEY@
+package_update: true
+packages:
+  - linux-generic
+power_state:
+  mode: poweroff

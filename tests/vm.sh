@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Disposable Debian 13 test VM: a read-only base image plus a throwaway overlay.
+# Disposable Debian 13 or Ubuntu 26.04 test VM: a read-only base image plus a throwaway overlay.
 set -euo pipefail
 
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
@@ -22,6 +22,7 @@ usage() {
 	cat <<USAGE
 Usage: tests/vm.sh COMMAND
   build          unattended netinst into the base image (run once)
+  build-ubuntu   the same from an Ubuntu server cloud image in CUI_ISO
   reset [NAME]   discard all VM changes; return to the clean (or a saved) checkpoint
   save NAME      save the current disk as a named checkpoint (stops the VM)
   start | stop   boot the overlay / shut it down
@@ -107,6 +108,29 @@ cmd_build() {
 	mv "$work/base.qcow2" "$BASE"
 	chmod 444 "$BASE"
 	rm -rf "$work"
+	cmd_reset
+}
+
+# Ubuntu publishes ready-made server images; cloud-init sets up the test account
+# and the full kernel that the Ubuntu Server installer would install.
+cmd_build-ubuntu() {
+	local work
+	[[ ! -e $BASE ]] || die "$BASE exists; remove it by hand to rebuild"
+	[[ -r ${CUI_ISO:-} ]] || die "set CUI_ISO to ubuntu-26.04-server-cloudimg-amd64.img"
+	mkdir -p "$VM"
+	[[ -f $KEY ]] || ssh-keygen -q -t ed25519 -N '' -C cui-linux-vm -f "$KEY"
+	work=$(mktemp -d "$VM/build.XXXXXX")
+	sed "s|@SSH_PUBKEY@|$(<"$KEY.pub")|" "$REPO/tests/vm/cloud-config.yaml" >"$work/user-data"
+	echo "instance-id: cui-linux-test" >"$work/meta-data"
+	xorriso -as mkisofs -quiet -V cidata -J -r -o "$work/seed.iso" "$work/user-data" "$work/meta-data"
+	qemu-img convert -O qcow2 "$CUI_ISO" "$work/base.qcow2"
+	qemu-img resize -q "$work/base.qcow2" 16G
+	echo "Preparing; serial log: $VM/install.log"
+	qemu -drive "file=$work/base.qcow2,if=virtio,discard=unmap,cache=unsafe" \
+		-cdrom "$work/seed.iso" -nic user,model=virtio-net-pci -serial "file:$VM/install.log"
+	mv "$work/base.qcow2" "$BASE"
+	chmod 444 "$BASE"
+	rm -rf "${work:?}"
 	cmd_reset
 }
 
@@ -247,7 +271,7 @@ cmd_tty() {
 cmd=${1:-help}
 shift || true
 case $cmd in
-build | start | window | stop | wait | push) "cmd_$cmd" ;;
+build | build-ubuntu | start | window | stop | wait | push) "cmd_$cmd" ;;
 reset) cmd_reset "$@" ;;
 key) cmd_key "$@" ;;
 shot) cmd_shot "${@:?shot needs a file}" ;;

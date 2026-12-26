@@ -5,6 +5,21 @@
 # and NetworkManager leaves such interfaces alone. Only the file is changed:
 # the running connection stays up until the reboot.
 configure_network() {
+	if command -v netplan >/dev/null; then configure_netplan; else configure_interfaces; fi
+	enable_unit NetworkManager.service
+}
+
+# Ubuntu Server describes its network in netplan files. They stay as they are;
+# one more file hands them to NetworkManager at the next reboot.
+configure_netplan() {
+	put_file "$REPO/etc/netplan.yaml" /etc/netplan/90-cui-linux.yaml 600
+	[[ $DRY_RUN == 1 ]] || netplan get >/dev/null || {
+		rm -f /etc/netplan/90-cui-linux.yaml
+		die "netplan does not accept the network configuration; nothing was changed there"
+	}
+}
+
+configure_interfaces() {
 	local file=/etc/network/interfaces
 	if [[ -f $file ]] && grep -Eq '^[[:space:]]*(iface|auto|allow-hotplug)[[:space:]]+[^l[:space:]]' "$file"; then
 		if grep -Eq '^[[:space:]]*(wpa-|wireless-)' "$file"; then
@@ -22,7 +37,6 @@ configure_network() {
 			iface lo inet loopback
 		INTERFACES
 	fi
-	enable_unit NetworkManager.service
 }
 
 configure_system() {

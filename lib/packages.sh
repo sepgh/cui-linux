@@ -7,6 +7,22 @@ is_installed() {
 	[[ $(dpkg-query -W -f='${db:Status-Status}' "$1" 2>/dev/null) == installed ]]
 }
 
+# DISTRO is for example debian-13 or ubuntu-26.04.
+find_distro() {
+	# shellcheck source=/dev/null disable=SC2034 # read by the scripts that load this
+	DISTRO=$(. /etc/os-release && echo "${ID:-unknown}-${VERSION_ID:-unknown}")
+}
+
+# Ubuntu switches these on by default, so a missing one was somebody's choice.
+need_components() {
+	local component
+	for component in "$@"; do
+		# shellcheck disable=SC2016 # apt expands $(COMPONENT), not the shell
+		apt-get indextargets --format '$(COMPONENT)' | grep -x "$component" >/dev/null ||
+			die "packages from Ubuntu's \"$component\" section are needed. Run: sudo add-apt-repository $component"
+	done
+}
+
 ensure_firmware_source() {
 	# No grep -q in pipelines: with pipefail, the early exit would look like a failure.
 	# shellcheck disable=SC2016 # apt expands $(COMPONENT), not the shell
@@ -55,8 +71,10 @@ install_named() {
 		return 0
 	fi
 	info "Installing ${#missing[@]} Debian packages"
-	run apt-get update
+	# Wait for the lock: Ubuntu often installs updates by itself after a start.
+	run apt-get -o DPkg::Lock::Timeout=300 update
 	run env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+		-o DPkg::Lock::Timeout=300 \
 		-o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold "${missing[@]}"
 	for pkg in "${missing[@]}"; do record package - "$pkg"; done
 }

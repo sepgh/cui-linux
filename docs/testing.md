@@ -33,6 +33,16 @@ repository, or set `CUI_ISO`.
     tests/vm.sh save NAME    keep the current disk; reset NAME returns to it
     tests/vm.sh shot X.png   screenshot; key and type simulate the keyboard
 
+For Ubuntu, download `ubuntu-26.04-server-cloudimg-amd64.img` from
+<https://cloud-images.ubuntu.com/releases/resolute/release/>, compare its SHA256,
+and build in a directory of its own:
+
+    export CUI_VM_DIR=~/.cache/cui-vm-ubuntu CUI_VM_PORT=2226
+    CUI_ISO=path/to/that.img tests/vm.sh build-ubuntu
+    tests/smoke.sh minimal
+
+This is Ubuntu's ready-made server image, not its installer.
+
 Everything is stored in `~/.cache/cui-linux-vm`. The guest account is `tester`
 with password `tester` and passwordless sudo. SSH listens on 127.0.0.1 only.
 

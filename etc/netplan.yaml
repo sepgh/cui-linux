@@ -1,0 +1,5 @@
+# Added by cui-linux. NetworkManager takes over from systemd-networkd, with the
+# connections, addresses and Wi-Fi passwords that the other files here define.
+network:
+  version: 2
+  renderer: NetworkManager

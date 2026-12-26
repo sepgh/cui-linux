@@ -35,7 +35,7 @@ Connect a Mac mini by network cable, because its Wi-Fi may not work until
 | BCM4360, BCM4352 (expected in the 2014 Mac mini) | `wl`, from Broadcom. Closed source, no longer updated by Broadcom, and rebuilt on this computer at every kernel update |
 | BCM4331, BCM4322 | `b43`. Its package downloads the firmware while it is installed |
 
-Both drivers need Debian's `contrib` and `non-free` sections, which the script
+On Debian, both drivers need the `contrib` and `non-free` sections, which the script
 switches on only in these cases. If you have a network cable, `--wifi none` is the
 simpler and safer choice.
 

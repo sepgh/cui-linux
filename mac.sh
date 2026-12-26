@@ -47,6 +47,7 @@ while (($#)); do
 done
 
 [[ $EUID -eq 0 ]] || die "run this script as root, for example: sudo ./mac.sh"
+find_distro
 command -v cui-theme >/dev/null || die "run ./install.sh first"
 
 model=$(</sys/class/dmi/id/product_name)
@@ -96,14 +97,20 @@ install_wifi() {
 	case $WIFI in
 	wl)
 		info "Wi-Fi: this chip needs Broadcom's own driver, built on this computer"
-		ensure_nonfree_source
+		local kernel=(linux-image-amd64 linux-headers-amd64)
+		if [[ $DISTRO == ubuntu-* ]]; then
+			need_components restricted
+			kernel=(linux-generic)
+		else
+			ensure_nonfree_source
+		fi
 		# Headers for the running kernel too, or the driver appears only after
 		# the next kernel update.
-		install_named linux-image-amd64 linux-headers-amd64 "linux-headers-$(uname -r)" broadcom-sta-dkms
+		install_named "${kernel[@]}" "linux-headers-$(uname -r)" broadcom-sta-dkms
 		;;
 	b43)
 		info "Wi-Fi: this chip needs firmware that its package downloads"
-		ensure_nonfree_source
+		if [[ $DISTRO == ubuntu-* ]]; then need_components multiverse; else ensure_nonfree_source; fi
 		install_named firmware-b43-installer
 		;;
 	*) info "Wi-Fi: no extra driver needed" ;;

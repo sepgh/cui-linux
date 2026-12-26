@@ -1,9 +1,9 @@
 # cui-linux
 
-Turn a minimal Debian 13 (Trixie) install into a keyboard-driven, terminal-first
-desktop. You log in to a full-screen workspace with a system monitor, a file
-manager and a shell. Everything else, including graphical apps, is one search
-away.
+Turn a minimal Debian 13 (Trixie) or Ubuntu Server 26.04 install into a
+keyboard-driven, terminal-first desktop. You log in to a full-screen workspace
+with a system monitor, a file manager and a shell. Everything else, including
+graphical apps, is one search away.
 
 ![The home screen in the Aurora theme](docs/screenshots/theme-aurora.png)
 
@@ -16,8 +16,8 @@ away.
 - **Keyboard first, mouse welcome.** Click, scroll and drag work everywhere,
   including over SSH.
 - **Small.** About 400 MB of memory after login in the test VM.
-- **Plain Debian.** APT is the only package manager. Zellij, Yazi and one icon
-  font are not in Debian, so they come from pinned, checksum-verified releases.
+- **Plain Debian or Ubuntu.** APT is the only package manager. Zellij, Yazi and
+  one icon font come from pinned, checksum-verified releases.
 
 This is a prototype: one install script, not a distribution. It has been tested
 in a virtual machine, not yet on real laptops. See
@@ -28,10 +28,18 @@ in a virtual machine, not yet on real laptops. See
 You need a 64-bit Intel or AMD computer and an internet connection. A cable or
 phone tethering is easiest during the install.
 
-**1. Install Debian 13.** Download the amd64 netinst image from
+**1. Install Debian 13 or Ubuntu Server 26.04.** Debian is the smaller of the two
+and the one to choose if you are unsure.
+
+*Debian:* download the amd64 netinst image from
 [debian.org](https://www.debian.org/distrib/netinst), write it to a USB stick
 and install. At "Software selection", keep only **standard system utilities**
 (add **SSH server** if you want it). Do not choose a desktop.
+
+*Ubuntu:* download **Ubuntu Server** 26.04 LTS from
+[ubuntu.com](https://ubuntu.com/download/server), not Ubuntu Desktop, and install
+it with the default choices. Other Ubuntu versions are refused. See
+[Ubuntu](docs/ubuntu.md) for what differs.
 
 **2. Get this project.** Log in on the new system:
 
@@ -70,7 +78,7 @@ problems with Wi-Fi, sound, graphics and sleep.
     sudo ./uninstall.sh
 
 This puts back the files that were replaced and removes the ones that were added.
-Files you edited and Debian packages stay.
+Files you edited and installed packages stay.
 
 ## Intel Macs
 
@@ -185,6 +193,7 @@ All screenshots are taken in the test VM by `tests/screenshots.sh`.
 | [Shortcuts](docs/shortcuts.md) | Defaults, how to change them, and the mouse |
 | [SSH](docs/ssh.md) | The session over SSH, and `--server` |
 | [Several screens](docs/monitors.md) | Monitors, docks and saved layouts |
+| [Ubuntu](docs/ubuntu.md) | What differs from Debian |
 | [Intel Macs](docs/macs.md) | MacBook Pro 2015 and Mac mini 2010-2014 |
 | [Remote desktop](docs/remote-desktop.md) | Screen sharing, RDP and VNC |
 | [Health check](docs/doctor.md) | What `cui-doctor` checks |

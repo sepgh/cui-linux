@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Turn a minimal Debian 13 install into a keyboard-driven, terminal-first OS.
+# Turn a minimal Debian 13 or Ubuntu Server 26.04 install into a keyboard-driven, terminal-first OS.
 set -Eeuo pipefail
 umask 022
 
@@ -63,10 +63,11 @@ parse_args() {
 }
 
 check_system() {
-	local id version
-	id=$(. /etc/os-release && echo "${ID:-}")
-	version=$(. /etc/os-release && echo "${VERSION_ID:-}")
-	[[ $id == debian && $version == 13 ]] || die "this script supports Debian 13 only (found: $id $version)"
+	find_distro
+	case $DISTRO in
+	debian-13 | ubuntu-26.04) ;;
+	*) die "this script supports Debian 13 and Ubuntu 26.04 only (found: $DISTRO)" ;;
+	esac
 	[[ $(dpkg --print-architecture) == amd64 ]] || die "this script supports amd64 only"
 	[[ $EUID -eq 0 ]] || die "run this script as root, for example: sudo ./install.sh"
 }
@@ -101,9 +102,14 @@ main() {
 	info "$(date -Is) profile=$PROFILE user=$TARGET_USER dry-run=$DRY_RUN"
 	local -a lists=(server)
 	if [[ $PROFILE != server ]]; then
-		ensure_firmware_source
-		lists+=(firmware minimal)
+		if [[ $DISTRO == debian-* ]]; then
+			ensure_firmware_source
+			lists+=(firmware minimal)
+		else
+			lists+=(firmware-ubuntu minimal)
+		fi
 	fi
+	[[ $DISTRO != ubuntu-* ]] || need_components universe
 	[[ $PROFILE != gui ]] || lists+=(gui)
 	install_packages "${lists[@]}"
 	install_upstream

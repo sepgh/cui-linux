@@ -8,7 +8,7 @@
 | `install.sh`, `lib/` | Installer |
 | `mac.sh`, `etc/mac/` | [Hardware support for Intel Macs](macs.md) |
 | `uninstall.sh` | Undoes the installer |
-| `packages/*.list` | Debian packages for each profile |
+| `packages/*.list` | Debian and Ubuntu packages for each profile; `firmware.list` is for Debian, `firmware-ubuntu.list` for Ubuntu |
 | `packages/upstream.list` | Pinned releases that are not in Debian |
 | `etc/` | System configuration |
 | `dotfiles/` | User configuration, copied to `/etc/skel` and your home |
