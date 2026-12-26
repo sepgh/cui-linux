@@ -12,7 +12,10 @@ layout {
         pane split_direction="vertical" {
             pane size="50%" name="monitor" command="btop"
             pane split_direction="horizontal" {
-                pane size="55%" name="files" command="yazi"
+                // Yazi quits if it starts before its pane has a size, so wait for that.
+                pane size="55%" name="files" command="sh" {
+                    args "-c" "for _ in $(seq 50); do [ \"$(stty size)\" = '0 0' ] || break; sleep 0.1; done; exec yazi"
+                }
                 pane name="shell" focus=true
             }
         }
