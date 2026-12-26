@@ -20,3 +20,4 @@
 󰘚	Memory	RAM use by program	cui-ram | less
 󰓙	Health check	Wi-Fi, sound, sleep, firmware	cui-doctor | less
 󰌌	Shortcuts	Every keyboard shortcut	cui-keys
+󰋖	Welcome	The first shortcuts to know	cui-welcome

@@ -65,6 +65,7 @@ exec mako --config ~/.config/cui/theme/mako
 exec lxpolkit
 # Applies the screen layouts saved with cui-screens.
 exec cui-screens restore
+exec cui-welcome first
 
 # Debian's snippet here exports the display to D-Bus and systemd user services.
 include /etc/sway/config.d/*

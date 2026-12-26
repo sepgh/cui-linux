@@ -49,6 +49,7 @@ inside-cage)
 	dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY \
 		XDG_CURRENT_DESKTOP XDG_SESSION_TYPE MOZ_ENABLE_WAYLAND QT_QPA_PLATFORM || true
 	cui-screens fit || true
+	cui-welcome first home &
 	exec foot zellij
 	;;
 sway)

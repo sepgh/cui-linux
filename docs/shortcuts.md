@@ -4,7 +4,8 @@ Every shortcut uses the `Super` (Windows) key. Terminal programs do not use it,
 so nothing is taken away from Neovim, Yazi, btop or the shell. The same list
 works in the terminal session and in Sway.
 
-Press `Super+/` at any time to search the shortcuts that are active now.
+The welcome at the first login shows the most useful ones; `cui-welcome` opens it
+again. Press `Super+/` at any time to search the shortcuts that are active now.
 
 ## Defaults
 

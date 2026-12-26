@@ -105,6 +105,10 @@ missing.
 
 ## First steps
 
+The first login opens a short welcome with these shortcuts. `Super` is the Windows
+key, or `Command` on a Mac. Sway starts with an empty screen, so begin with
+`Super+Space`.
+
 | Press | To |
 | --- | --- |
 | `Super+Space` | Search tools, settings and apps |

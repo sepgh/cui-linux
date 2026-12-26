@@ -277,6 +277,7 @@ load_actions
 case ${1:-} in
 "") list | fzf --prompt='shortcuts ❯ ' --header="Change them in ${MINE/#$HOME/\~}   Esc: close" --bind=enter:abort || true ;;
 list) list ;;
+chords) bindings | awk -F '\t' '{print $2 "\t" $1}' ;; # used by cui-welcome
 actions)
 	actions | awk -F '|' '{printf "%-18s %s\n", $1, $2}'
 	printf '%-18s %s\n' "run COMMAND" "Run a command in a floating pane" \

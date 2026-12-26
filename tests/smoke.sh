@@ -47,12 +47,17 @@ terminal() {
 # from finding the command that contains it.
 opened() { guest "for _ in \$(seq 40); do pgrep -u tester -f '^fzf .*$1' && sleep 1 && exit; sleep 0.5; done; exit 1"; }
 closed() { guest "for _ in \$(seq 40); do pgrep -u tester -x fzf || exit 0; sleep 0.5; done; exit 1"; }
+welcome() { guest "for _ in \$(seq 20); do pgrep -u tester -f 'bash .*/[c]ui-welcome$' && exit; sleep 0.5; done; exit 1"; }
+no_welcome() { guest "! pgrep -u tester -f 'bash .*/[c]ui-welcome$'"; }
 focused() { guest "zellij --session $1 action list-clients | tail -n1 | grep -w '$2'"; }
 
 ssh_checks() {
 	local pid
-	terminal 12 '' cui-ssh &
+	# Enter closes the welcome, where this is the first login.
+	terminal 12 '\r' cui-ssh &
+	[[ $profile != server ]] || check "welcome opens at the first SSH login" welcome
 	sleep 9
+	check "Enter closes the welcome" no_welcome
 	pid=$(guest "pgrep -n -x yazi")
 	check "cui-ssh opens the session" guest "zellij list-sessions -n | grep '^ssh '"
 	wait $!
@@ -86,7 +91,7 @@ sway_checks() {
 	sleep 2
 	check "terminal session returns when it is unplugged" test "$(screen_size)" = Virtual-1
 
-	guest "sudo systemctl restart greetd"
+	guest "rm ~/.local/state/cui/welcomed; sudo systemctl restart greetd"
 	sleep 3
 	$vm key f3
 	sleep 1
@@ -97,6 +102,10 @@ sway_checks() {
 	$vm key ret
 	sleep 8
 	check "Sway runs after login" guest "pgrep -u tester -x sway"
+	check "welcome opens at the first Sway login" welcome
+	$vm shot "$out/welcome-sway.png"
+	$vm key ret
+	sleep 1
 	$vm key meta_l-t
 	opened "[k]eep" >/dev/null || true
 	$vm key down
@@ -206,6 +215,11 @@ sleep 1
 $vm type tester
 $vm key ret
 sleep 15
+check "welcome opens at the first login" welcome
+$vm shot "$out/welcome-$profile.png"
+$vm key ret
+sleep 1
+check "Enter closes it" no_welcome
 for process in cage foot zellij btop yazi pipewire wireplumber; do
 	check "$process runs after login" guest "pgrep -u tester -x $process"
 done

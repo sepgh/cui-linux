@@ -39,6 +39,7 @@ $vm ssh 'cd cui-linux && sudo ./install.sh --gui >/dev/null
 	rm -rf ~/pics ~/demo ~/.local/state/cui/recent ~/.config/cui/current-theme
 	mv ~/cui-linux ~/projects 2>/dev/null || { rm -rf ~/projects; mv ~/cui-linux ~/projects; }
 	rm -f ~/.config/gtk-3.0/settings.ini
+	mkdir -p ~/.local/state/cui && touch ~/.local/state/cui/welcomed
 	mkdir -p ~/Documents ~/Music ~/Pictures
 	cd ~/Pictures && magick -size 960x600 gradient:"#ff9d57"-"#3b1d60" \
 		-fill "#ffd9a0" -draw "circle 480,330 480,240" \

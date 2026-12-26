@@ -50,6 +50,7 @@ open_session() {
 		cui-theme colors
 		trap 'printf "\e]104\e\\\\\e]110\e\\\\\e]111\e\\\\\e]117\e\\\\\e]119\e\\\\"' EXIT
 	fi
+	cui-welcome first "$SESSION" >/dev/null 2>&1 &
 	# Not exec: cui-theme finds this process to recolor the terminal, and the
 	# trap gives the terminal its own colors back.
 	zellij --config "$CONFIG/zellij/ssh.kdl" attach --create "$SESSION"

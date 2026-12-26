@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+# A short welcome with the most useful shortcuts. Opens by itself at the first
+# login, and from the palette at any time.
+set -euo pipefail
+
+SEEN=${XDG_STATE_HOME:-$HOME/.local/state}/cui/welcomed
+
+usage() {
+	cat <<USAGE
+Usage: cui-welcome                  show the welcome
+       cui-welcome first [SESSION]  open it in a window, unless it was shown before;
+                                    SESSION is the Zellij session to open it in
+USAGE
+}
+
+declare -A CHORD
+load_chords() {
+	local action chord
+	while IFS=$'\t' read -r action chord; do
+		chord=${chord/%Return/Enter}
+		chord=${chord/%Slash/\/}
+		# The first shortcut of an action is its main one.
+		[[ -n ${CHORD[$action]:-} ]] || CHORD[$action]=$chord
+	done < <(cui-keys chords)
+}
+
+row() { printf '  \e[1;34m%-16s\e[0m %s\n' "$1" "$2"; }
+
+# key ACTION TEXT: a row, unless the shortcut was switched off.
+key() { [[ -z ${CHORD[$1]:-} ]] || row "${CHORD[$1]}" "$2"; }
+
+super_key() {
+	local vendor=
+	if [[ ${ZELLIJ_SESSION_NAME:-} == ssh ]]; then
+		echo "Super is the Windows or Command key. If your terminal keeps it: Alt+Space."
+		return
+	fi
+	[[ ! -r /sys/class/dmi/id/sys_vendor ]] || vendor=$(</sys/class/dmi/id/sys_vendor)
+	if [[ $vendor == Apple* ]]; then
+		echo "Super is the Command key on this Mac."
+	else
+		echo "Super is the Windows key."
+	fi
+}
+
+show() {
+	local answer
+	load_chords
+	mkdir -p "$(dirname "$SEEN")"
+	: >"$SEEN"
+	printf '\e[2J\e[H\e[?25l\n  \e[1mWelcome to cui-linux\e[0m\n\n'
+	printf '  Everything starts from the keyboard.\n  %s\n\n' "$(super_key)"
+	key palette "Find any tool, setting or app. Start here"
+	key terminal "New terminal"
+	key files "Files"
+	if command -v nmtui >/dev/null; then key network "Wi-Fi and network"; fi
+	key theme "Choose a theme"
+	key shortcuts "Search all shortcuts"
+	echo
+	row "Super+arrows" "Move between windows"
+	key close "Close a window"
+	key fullscreen "Fullscreen"
+	if [[ ${ZELLIJ_SESSION_NAME:-} == ssh ]]; then
+		row "Ctrl+g, o, d" "Leave, and keep everything running"
+	else
+		key power "Lock, sleep, restart, power off"
+	fi
+	printf '\n  \e[2mSee this again: search for "welcome" in the palette.\e[0m\n'
+	printf '\n  Press \e[1mEnter\e[0m to begin.'
+	while IFS= read -rsn1 answer; do
+		[[ -n $answer && $answer != q ]] || break
+	done
+	printf '\e[?25h'
+}
+
+first() {
+	local session=${1:-} _
+	[[ ! -e $SEEN ]] || return 0
+	if [[ -z $session ]]; then
+		exec foot --app-id=cui-float --title=Welcome cui-welcome
+	fi
+	# The session is still starting. Wait until somebody is connected to it.
+	for _ in {1..60}; do
+		if [[ $(zellij --session "$session" action list-clients 2>/dev/null | wc -l) -gt 1 ]]; then
+			exec zellij --session "$session" run --floating --close-on-exit --name Welcome \
+				--x 15% --y 10% --width 70% --height 80% -- cui-welcome
+		fi
+		sleep 0.25
+	done
+}
+
+case ${1:-} in
+"") show ;;
+first) first "${2:-}" ;;
+-h | --help | help) usage ;;
+*)
+	usage >&2
+	exit 2
+	;;
+esac
