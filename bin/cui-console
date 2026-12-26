@@ -1,0 +1,11 @@
+#!/bin/sh
+# Login and lock screens on high-resolution displays: double the console font
+# where the text would be tiny. Run as root before the login screen starts.
+font=/run/cui-console.psf
+for tty in /dev/tty1 /dev/tty2 /dev/tty7; do
+	columns=$(stty size -F "$tty" 2>/dev/null | cut -d' ' -f2)
+	[ "${columns:-0}" -ge 300 ] || continue
+	# setfont can double a font file only, so save the loaded font first.
+	setfont -C "$tty" -O "$font" && setfont -d -C "$tty" "$font"
+done
+exit 0

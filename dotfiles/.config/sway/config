@@ -34,6 +34,8 @@ bindsym Mod4+Shift+5 move container to workspace number 5
 bindsym Print exec cui-osd screenshot
 bindsym --locked XF86MonBrightnessUp exec cui-osd brightness-up
 bindsym --locked XF86MonBrightnessDown exec cui-osd brightness-down
+bindsym --locked XF86KbdBrightnessUp exec cui-osd keyboard-up
+bindsym --locked XF86KbdBrightnessDown exec cui-osd keyboard-down
 bindsym --locked XF86AudioRaiseVolume exec cui-osd volume-up
 bindsym --locked XF86AudioLowerVolume exec cui-osd volume-down
 bindsym --locked XF86AudioMute exec cui-osd volume-mute

@@ -7,6 +7,7 @@ VM=${CUI_VM_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/cui-linux-vm}
 PORT=${CUI_VM_PORT:-2222}
 RAM=${CUI_VM_RAM:-3072}
 CUI_VM_SIZE=${CUI_VM_SIZE:-1280x800}
+MODEL=${CUI_VM_MODEL:-}
 HEADS=${CUI_VM_HEADS:-1}
 DISPLAY_ARGS=(-display none -audiodev "none,id=snd0")
 BASE=$VM/base.qcow2
@@ -36,7 +37,7 @@ Usage: tests/vm.sh COMMAND
   mouse DX DY    move the mouse pointer
   tty [CMD...]   like ssh, with a 150x45 terminal even when run from a script
   status         show whether the VM is running
-Environment: CUI_ISO CUI_VM_DIR CUI_VM_PORT CUI_VM_RAM CUI_VM_SIZE CUI_VM_HEADS
+Environment: CUI_ISO CUI_VM_DIR CUI_VM_PORT CUI_VM_RAM CUI_VM_SIZE CUI_VM_HEADS CUI_VM_MODEL
 USAGE
 }
 
@@ -67,6 +68,8 @@ find_iso() {
 
 # vmport=off: its absolute mouse would ignore the relative moves of cmd "mouse".
 qemu() {
+	# Commas in a value are written twice.
+	[[ -z $MODEL ]] || set -- "$@" -smbios "type=1,manufacturer=Apple Inc.,product=${MODEL//,/,,}"
 	qemu-system-x86_64 -name cui-linux-test -machine q35,accel=kvm,vmport=off -cpu host -smp 4 -m "$RAM" \
 		-device "virtio-vga,xres=${CUI_VM_SIZE%x*},yres=${CUI_VM_SIZE#*x},max_outputs=$HEADS,id=gpu" "${DISPLAY_ARGS[@]}" -device virtio-rng-pci \
 		-device intel-hda -device hda-duplex,audiodev=snd0 \

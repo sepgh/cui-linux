@@ -64,6 +64,8 @@ volume-down|Volume down|osd:cui-osd volume-down|exec cui-osd volume-down
 volume-mute|Mute|osd:cui-osd volume-mute|exec cui-osd volume-mute
 brightness-up|Brighter|osd:cui-osd brightness-up|exec cui-osd brightness-up
 brightness-down|Darker|osd:cui-osd brightness-down|exec cui-osd brightness-down
+keyboard-light-up|Keyboard light up|osd:cui-osd keyboard-up|exec cui-osd keyboard-up
+keyboard-light-down|Keyboard light down|osd:cui-osd keyboard-down|exec cui-osd keyboard-down
 split|Split direction (Sway)||split toggle
 tabbed|Tabbed layout (Sway)||layout toggle tabbed split
 screen-next|Go to the next screen (Sway)||exec cui-screens next

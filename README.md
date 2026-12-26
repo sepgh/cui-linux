@@ -50,6 +50,9 @@ use `apt install git`, and later start the script as root with
     sudo ./install.sh --gui         # the same, plus an optional Sway desktop
     sudo ./install.sh --server      # only the tools and the SSH session
 
+On a MacBook Pro 2015 or a Mac mini 2010-2014, also run `sudo ./mac.sh`; see
+[Intel Macs](#intel-macs).
+
 **4. Reboot** with `sudo reboot` and log in. NetworkManager takes over the
 network now. If Wi-Fi is not connected, press `Super+n` and join it again.
 
@@ -68,6 +71,29 @@ problems with Wi-Fi, sound, graphics and sleep.
 
 This puts back the files that were replaced and removes the ones that were added.
 Files you edited and Debian packages stay.
+
+## Intel Macs
+
+Old Intel Macs can run this too. `mac.sh` adds what these models need:
+
+| Mac | Model number | What `mac.sh` does |
+| --- | --- | --- |
+| MacBook Pro 13" Early 2015 | A1502, EMC 2835 | Stops it from waking right after it goes to sleep; adds video decoding for Sway |
+| Mac mini 2010 to 2014 | A1347, such as EMC 2840 | Adds a Wi-Fi driver if the chip needs one; adds video decoding for Sway (2011 and later) |
+
+Run it after `install.sh`:
+
+    sudo ./mac.sh --dry-run
+    sudo ./mac.sh
+    sudo reboot
+
+To start the Debian installer, hold `Option` while the Mac starts and choose
+"EFI Boot". Connect a Mac mini by network cable. `Command` is the `Super` key.
+Retina screens are drawn at double size without any setup.
+
+`mac.sh` has been tested in a virtual machine that reports these models, not yet
+on real Macs. See [Intel Macs](docs/macs.md) for Wi-Fi chips, keys and what is
+missing.
 
 ## First steps
 
@@ -159,6 +185,7 @@ All screenshots are taken in the test VM by `tests/screenshots.sh`.
 | [Shortcuts](docs/shortcuts.md) | Defaults, how to change them, and the mouse |
 | [SSH](docs/ssh.md) | The session over SSH, and `--server` |
 | [Several screens](docs/monitors.md) | Monitors, docks and saved layouts |
+| [Intel Macs](docs/macs.md) | MacBook Pro 2015 and Mac mini 2010-2014 |
 | [Remote desktop](docs/remote-desktop.md) | Screen sharing, RDP and VNC |
 | [Health check](docs/doctor.md) | What `cui-doctor` checks |
 | [Themes](docs/themes.md) | Included themes, making your own, design sources |

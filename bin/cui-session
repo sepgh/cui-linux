@@ -48,6 +48,7 @@ inside-cage)
 	# Let D-Bus and systemd user services open windows on this display.
 	dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY \
 		XDG_CURRENT_DESKTOP XDG_SESSION_TYPE MOZ_ENABLE_WAYLAND QT_QPA_PLATFORM || true
+	cui-screens fit || true
 	exec foot zellij
 	;;
 sway)

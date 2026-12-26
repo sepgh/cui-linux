@@ -14,7 +14,8 @@ cd "$(dirname "${BASH_SOURCE[0]}")"
 vm=./vm.sh
 out=${CUI_VM_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/cui-linux-vm}
 failures=0
-[[ $profile != gui ]] || export CUI_VM_HEADS=2
+# The gui test also plays a MacBook, for mac.sh.
+[[ $profile != gui ]] || export CUI_VM_HEADS=2 CUI_VM_MODEL=MacBookPro12,1
 
 check() {
 	local name=$1
@@ -71,6 +72,7 @@ in_sway() { guest "export WAYLAND_DISPLAY=\$(cd /run/user/1000 && ls -t wayland-
 on_screen() { in_sway "swaymsg -t get_outputs --raw | jq -e '.[] | select(.name == \"$1\") | $2'"; }
 
 sway_checks() {
+	check "sleep fix for the MacBook is active" guest "systemctl is-active cui-usb-wakeup"
 	check "Sway configuration is valid" guest "sway --validate"
 	$vm screen 1 on
 	sleep 2
@@ -158,6 +160,13 @@ guest "cd cui-linux && sudo ./install.sh --$profile" >"$out/install-$profile.log
 check "second run changes nothing" changes_nothing
 guest "echo '# edited' >> ~/.config/cui/env"
 check "edited dotfile is kept" guest "cd cui-linux && sudo ./install.sh --$profile && tail -n1 ~/.config/cui/env | grep -x '# edited'"
+
+if [[ $profile == gui ]]; then
+	check "mac.sh recognizes the MacBook" guest "cd cui-linux && sudo ./mac.sh"
+	check "second run of mac.sh changes nothing" guest "cd cui-linux && sudo ./mac.sh | grep -x '==> Nothing to change'"
+else
+	check "mac.sh refuses other computers" guest "cd cui-linux && ! sudo ./mac.sh"
+fi
 
 $vm stop
 $vm start

@@ -28,16 +28,23 @@ ensure_firmware_source() {
 	SOURCES
 }
 
+# install_packages LIST...: everything named in packages/LIST.list
 install_packages() {
-	local list pkg
-	local -a wanted=() missing=()
+	local list
+	local -a wanted=()
+	for list in "$@"; do
+		mapfile -t -O "${#wanted[@]}" wanted < <(read_list "$list")
+	done
+	install_named "${wanted[@]}"
+}
+
+install_named() {
+	local pkg
+	local -a wanted=("$@") missing=()
 	if [[ -n $(dpkg --audit) ]]; then
 		info "Finishing an interrupted package installation"
 		run dpkg --configure -a
 	fi
-	for list in "$@"; do
-		mapfile -t -O "${#wanted[@]}" wanted < <(read_list "$list")
-	done
 	for pkg in "${wanted[@]}"; do
 		is_installed "$pkg" || missing+=("$pkg")
 	done

@@ -6,6 +6,7 @@
 | Path | Contents |
 | --- | --- |
 | `install.sh`, `lib/` | Installer |
+| `mac.sh`, `etc/mac/` | [Hardware support for Intel Macs](macs.md) |
 | `uninstall.sh` | Undoes the installer |
 | `packages/*.list` | Debian packages for each profile |
 | `packages/upstream.list` | Pinned releases that are not in Debian |
@@ -25,6 +26,7 @@
 | `cui-screens` | [Screens and saved layouts](monitors.md) |
 | `cui-doctor` | [Health check](doctor.md) |
 | `cui-monitor` | btop with every box |
+| `cui-console` | Larger login text on high-resolution screens; runs at startup |
 | `cui-power` | Brightness, power profile, lock, suspend, power off |
 | `cui-bluetooth`, `cui-services` | Menus for Bluetooth and systemd |
 | `cui-osd` | Volume and brightness with an on-screen bar |

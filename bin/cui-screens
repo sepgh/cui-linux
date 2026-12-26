@@ -5,6 +5,7 @@ set -euo pipefail
 CONFIG=${XDG_CONFIG_HOME:-$HOME/.config}
 PROFILES=$CONFIG/kanshi/profiles
 MODE_FILE=$CONFIG/cui/screens
+SCALE_FILE=$CONFIG/cui/scale
 
 usage() {
 	cat <<USAGE
@@ -12,6 +13,7 @@ Usage: cui-screens               menu
        cui-screens list          show connected screens
        cui-screens mode one|all  terminal session: use the newest screen only,
                                  or stretch over all (from the next login)
+       cui-screens scale SIZE    terminal session: auto, or a number such as 1.5
   In Sway:
        cui-screens save NAME     remember this layout for these screens
        cui-screens forget NAME   delete a saved layout
@@ -43,6 +45,30 @@ set_mode() {
 	mkdir -p "$(dirname "$MODE_FILE")"
 	echo "$1" >"$MODE_FILE"
 	echo "The terminal session uses $1 screen(s) from the next login."
+}
+
+# Sway enlarges everything on high-resolution screens by itself. cage does not,
+# so do it here, by the same rule: 192 dots per inch and 1200 lines or more.
+fit() {
+	local wanted=auto name scale
+	command -v wlr-randr >/dev/null || return 0
+	[[ ! -r $SCALE_FILE ]] || wanted=$(<"$SCALE_FILE")
+	while read -r name scale; do
+		wlr-randr --output "$name" --scale "$scale"
+	done < <(wlr-randr --json | jq -r --arg wanted "$wanted" '
+		.[] | select(.enabled) | (.modes[] | select(.current)) as $m | (.physical_size // {}) as $size
+		| def dense($pixels; $mm): ($mm // 0) > 0 and $pixels * 25.4 / $mm >= 192;
+		"\(.name) \(if $wanted != "auto" then $wanted
+			elif $m.height >= 1200 and dense($m.width; $size.width) and dense($m.height; $size.height) then 2
+			else 1 end)"')
+}
+
+set_scale() {
+	[[ $1 == auto || $1 =~ ^[1-4](\.[0-9]+)?$ ]] || die "use: cui-screens scale auto, or a number from 1 to 4"
+	! in_sway || die "in Sway, use the arrange entry of the menu"
+	mkdir -p "$(dirname "$SCALE_FILE")"
+	echo "$1" >"$SCALE_FILE"
+	[[ -z ${WAYLAND_DISPLAY:-} ]] || fit
 }
 
 list() {
@@ -188,6 +214,8 @@ on | off)
 	need_sway
 	switch "$1" "${2:?needs a screen name}"
 	;;
+fit) fit ;; # run at login by cui-session
+scale) set_scale "${2:?needs auto or a number}" ;;
 restore) # run by Sway at login
 	need_sway
 	restore

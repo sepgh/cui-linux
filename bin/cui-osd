@@ -40,6 +40,17 @@ brightness-up | brightness-down)
 		level=$(cut -d, -f4 <<<"$info" | tr -d %)
 	fi
 	;;
+keyboard-up | keyboard-down)
+	step=+10%
+	[[ $1 == keyboard-up ]] || step=10%-
+	if ! info=$(brightnessctl --device='*kbd_backlight*' --machine-readable set "$step" 2>/dev/null); then
+		label="󰌌  No keyboard light"
+		level=0
+	else
+		label="󰌌  Keyboard light"
+		level=$(cut -d, -f4 <<<"$info" | head -n1 | tr -d %)
+	fi
+	;;
 screenshot)
 	area=$(slurp) || exit 0
 	grim -g "$area" - | wl-copy --type image/png
@@ -47,7 +58,7 @@ screenshot)
 	exit
 	;;
 *)
-	echo "usage: cui-osd volume-up|volume-down|volume-mute|brightness-up|brightness-down|screenshot" >&2
+	echo "usage: cui-osd volume-up|volume-down|volume-mute|brightness-up|brightness-down|keyboard-up|keyboard-down|screenshot" >&2
 	exit 2
 	;;
 esac

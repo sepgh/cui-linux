@@ -2,7 +2,7 @@
 # Static checks: shell scripts, formatting, themes, shortcuts and links in docs.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
-files=(install.sh uninstall.sh lib/*.sh bin/* tests/*.sh dotfiles/.config/cui/bashrc dotfiles/.config/cui/env)
+files=(install.sh uninstall.sh mac.sh lib/*.sh bin/* tests/*.sh dotfiles/.config/cui/bashrc dotfiles/.config/cui/env)
 shellcheck --external-sources "${files[@]}"
 shfmt -d "${files[@]}"
 echo "lint: ${#files[@]} files OK"

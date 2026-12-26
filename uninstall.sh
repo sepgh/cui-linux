@@ -93,7 +93,7 @@ undo_file() {
 		return
 		;;
 	/etc/apt/sources.list.d/*)
-		keep "$path" "firmware updates come from here"
+		keep "$path" "driver and firmware updates come from here"
 		return
 		;;
 	esac
@@ -154,9 +154,9 @@ done <"$MANIFEST"
 for home in "${homes[@]}"; do undo_generated "$home"; done
 
 info "Services"
-if systemctl is-enabled --quiet cui-lock-sleep.service 2>/dev/null || [[ -L /etc/systemd/system/sleep.target.wants/cui-lock-sleep.service ]]; then
-	run rm -f -- /etc/systemd/system/sleep.target.wants/cui-lock-sleep.service
-fi
+for link in /etc/systemd/system/*.target.wants/cui-*.service; do
+	[[ ! -L $link ]] || run rm -f -- "${link:?}"
+done
 if grep -q $'^package\t-\tgreetd$' "$MANIFEST"; then run systemctl disable greetd.service; fi
 while IFS=$'\t' read -r kind value path; do
 	[[ $kind != target ]] || run systemctl set-default "$path"

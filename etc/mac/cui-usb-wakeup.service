@@ -1,0 +1,11 @@
+[Unit]
+Description=Stop the USB controller from waking this Mac right after it sleeps
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+# Writing the name toggles it, so write only while it is enabled.
+ExecStart=/bin/sh -c 'if grep -q "^XHC1.*enabled" /proc/acpi/wakeup; then echo XHC1 >/proc/acpi/wakeup; fi'
+
+[Install]
+WantedBy=multi-user.target
