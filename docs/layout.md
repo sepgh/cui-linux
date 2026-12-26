@@ -21,6 +21,7 @@
 | --- | --- |
 | `cui-palette` | Command palette. Add tools in `~/.config/cui/palette.tsv` |
 | `cui-welcome` | The first shortcuts to know; opens at the first login |
+| `cui-about` | This documentation, offline |
 | `cui-theme` | Choose, make and check themes |
 | `cui-keys` | List and load shortcuts |
 | `cui-ssh` | [The session over SSH](ssh.md) |

@@ -3,5 +3,5 @@
 vt = 7
 
 [default_session]
-command = "tuigreet --time --remember --remember-user-session --asterisks --greeting 'Welcome back' --container-padding 2 --window-padding 1 --theme 'border=darkgray;title=blue;greet=white;text=white;time=darkgray;prompt=blue;input=white;action=darkgray;button=blue' --sessions /usr/local/share/cui-linux/sessions --cmd 'cui-session tui'"
+command = "tuigreet --time --remember --remember-user-session --asterisks --greeting 'cui-linux: a keyboard-driven, terminal-first desktop. After login, Super+Space finds everything and Super+r explains the rest.' --container-padding 2 --window-padding 1 --theme 'border=darkgray;title=blue;greet=white;text=white;time=darkgray;prompt=blue;input=white;action=darkgray;button=blue' --sessions /usr/local/share/cui-linux/sessions --cmd 'cui-session tui'"
 user = "_greetd"

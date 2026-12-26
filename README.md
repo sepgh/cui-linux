@@ -113,6 +113,7 @@ key, or `Command` on a Mac. Sway starts with an empty screen, so begin with
 | --- | --- |
 | `Super+Space` | Search tools, settings and apps |
 | `Super+/` | See every shortcut |
+| `Super+r` | Read about cui-linux, offline |
 | `Super+t` | Change the theme |
 | `Super+h j k l` | Move between panes |
 | `Super+Return` | Open a terminal |

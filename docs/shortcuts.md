@@ -13,6 +13,7 @@ again. Press `Super+/` at any time to search the shortcuts that are active now.
 | --- | --- |
 | `Super+Space`, `Alt+Space` | Command palette |
 | `Super+/` | Shortcut list |
+| `Super+r` | Read about cui-linux: this documentation, offline |
 | `Super+Return` | New terminal |
 | `Super+e` `i` `g` `m` | Files, Neovim, Lazygit, system monitor |
 | `Super+t` | Choose a theme |

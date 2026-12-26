@@ -31,6 +31,7 @@ actions() {
 	cat <<'ACTIONS'
 palette|Command palette|pane:cui-palette|pane:cui-palette
 shortcuts|Keyboard shortcuts|pane:cui-keys|pane:cui-keys
+about|About cui-linux|pane:cui-about|pane:cui-about
 terminal|New terminal|NewPane;|exec foot
 files|File manager|pane:yazi|pane:yazi
 editor|Neovim|pane:nvim|pane:nvim

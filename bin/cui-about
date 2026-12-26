@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# What cui-linux is and how to use it: its documentation, readable offline.
+set -euo pipefail
+
+DOCS=${CUI_SHARE:-/usr/local/share/cui-linux}/docs
+
+# Join the lines of each paragraph and list item, and break them between words to
+# fit the window. Headings, tables and commands keep their lines.
+reflow() {
+	awk '
+		function flush() { if (text != "") print text; text = "" }
+		/^$/ || /^[#|]/ || /^    / { flush(); print; next }
+		/^(- |[0-9]+\. )/ { flush(); text = $0; next }
+		{ sub(/^ +/, ""); text = text == "" ? $0 : text " " $0 }
+		END { flush() }' | fold -s -w "$1"
+}
+
+# page FILE: print it in color, without the pictures.
+page() {
+	local width=${FZF_PREVIEW_COLUMNS:-}
+	[[ -n $width ]] || width=$(stty size 2>/dev/null </dev/tty | cut -d' ' -f2 || true)
+	[[ -n $width ]] || width=80
+	((width <= 90)) || width=90
+	sed '/^!\[/d' "$DOCS/$1.md" | reflow "$((width - 1))" |
+		batcat --language=md --style=plain --color=always --paging=never
+}
+
+# The introduction first, then the other pages by title.
+pages() {
+	local file
+	for file in "$DOCS/about.md" "$DOCS"/*.md; do
+		printf '%s\t%s\n' "$(basename "$file" .md)" "$(sed -n '1s/^# //p' "$file")"
+	done | awk '!seen[$1]++'
+}
+
+case ${1:-} in
+"")
+	pages | fzf --delimiter='\t' --with-nth=2 --prompt='about ❯ ' \
+		--header='Enter: read' \
+		--preview='cui-about {1}' --preview-window=right,72%,wrap \
+		--bind='enter:execute(FZF_PREVIEW_COLUMNS= cui-about {1} | less -R)' || true
+	;;
+-h | --help | help) echo "Usage: cui-about [PAGE]    read the documentation" ;;
+*)
+	[[ $1 =~ ^[a-z-]+$ && -r $DOCS/$1.md ]] || {
+		echo "cui-about: no page named $1" >&2
+		exit 1
+	}
+	page "$1"
+	;;
+esac

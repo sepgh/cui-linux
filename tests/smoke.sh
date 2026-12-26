@@ -240,6 +240,11 @@ $vm key meta_l-slash
 check "Super+/ opens the shortcut list" opened "[s]hortcuts"
 $vm key esc
 closed >/dev/null || true
+$vm key meta_l-r
+check "Super+r opens the introduction" opened "[a]bout"
+$vm shot "$out/about-$profile.png"
+$vm key esc
+closed >/dev/null || true
 $vm key meta_l-t
 check "Super+t opens the theme picker" opened "[k]eep"
 $vm key down
@@ -267,6 +272,7 @@ $vm key q
 sleep 1
 check "the large monitor leaves the home screen alone" guest "grep -x 'shown_boxes = \"cpu proc\"' ~/.config/btop/btop.conf"
 check "every theme is valid and readable" guest "for t in \$(cui-theme list); do cui-theme check \$t || exit 1; done"
+check "every page of the documentation opens" guest "for p in /usr/local/share/cui-linux/docs/*.md; do cui-about \$(basename \$p .md) | grep -q . || exit 1; done"
 check "default shortcuts are valid" guest "cui-keys check"
 check "theme can be created and applied" guest "cui-theme new smoke ember && cui-theme apply smoke && grep -x 'background=14110f' ~/.config/cui/theme/foot.ini"
 check "bad theme is refused" guest "sed -i 's/^accent=.*/accent=blue/' ~/.config/cui/themes/smoke.theme; ! cui-theme apply smoke"

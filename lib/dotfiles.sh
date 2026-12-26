@@ -8,7 +8,7 @@ install_bin() {
 	for f in "$REPO"/bin/*; do
 		put_file "$f" "/usr/local/bin/$(basename "$f")" 755
 	done
-	for f in "$REPO"/{themes,templates,keys}/*; do
+	for f in "$REPO"/{themes,templates,keys}/* "$REPO"/docs/*.md; do
 		put_dir "/usr/local/share/cui-linux/$(basename "$(dirname "$f")")"
 		put_file "$f" "/usr/local/share/cui-linux/${f#"$REPO"/}" 644
 	done
