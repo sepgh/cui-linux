@@ -57,8 +57,21 @@ screenshot)
 	notify-send --app-name=cui --expire-time=2000 "Screenshot copied"
 	exit
 	;;
+screenshot-screen)
+	output=$(swaymsg -t get_outputs | jq -r '.[] | select(.focused).name')
+	grim -o "$output" - | wl-copy --type image/png
+	notify-send --app-name=cui --expire-time=2000 "Screenshot of the screen copied"
+	exit
+	;;
+screenshot-window)
+	area=$(swaymsg -t get_tree | jq -r 'first(.. | select(.focused? == true and .pid? != null)).rect | "\(.x),\(.y) \(.width)x\(.height)"')
+	[[ -n $area ]] || exit 0
+	grim -g "$area" - | wl-copy --type image/png
+	notify-send --app-name=cui --expire-time=2000 "Screenshot of the window copied"
+	exit
+	;;
 *)
-	echo "usage: cui-osd volume-up|volume-down|volume-mute|brightness-up|brightness-down|keyboard-up|keyboard-down|screenshot" >&2
+	echo "usage: cui-osd volume-up|volume-down|volume-mute|brightness-up|brightness-down|keyboard-up|keyboard-down|screenshot|screenshot-window|screenshot-screen" >&2
 	exit 2
 	;;
 esac

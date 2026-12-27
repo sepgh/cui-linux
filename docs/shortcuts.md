@@ -22,7 +22,12 @@ again. Press `Super+/` at any time to search the shortcuts that are active now.
 | `Super+p` | Power menu |
 | `Super+Escape` | Lock |
 | `Super+Shift+e` | Log out |
-| `Super+h j k l` or arrows | Move the focus (add `Shift` and a letter to move the pane) |
+| `Super+arrows` or `h j k l` | Move the focus |
+| `Super+Shift+arrows` or `h j k l` | Move the pane or window |
+| `Super+Ctrl+arrows` or `h j k l` | Make it larger on that side; to shrink it, enlarge its neighbor |
+| `Super+Tab` | Next pane or window |
+| `Super+y`, `Super+v` | [Copy with the keyboard, paste from history](#copy-and-paste) |
+| `Super+PageUp` `PageDown` | Scroll the output |
 | `Super+f` `o` `q` | Fullscreen, float, close |
 | `Super+c`, `Super+1`-`9` | New tab, go to tab (workspaces in Sway) |
 | `Super+=` `-` `0` | Volume up, down, mute |
@@ -31,10 +36,49 @@ again. Press `Super+/` at any time to search the shortcuts that are active now.
 `Super+.`, `Super+Shift+.` and `Super+,` move between [screens](monitors.md) in
 Sway.
 
-Sway adds `Super+Shift+1`-`5` (send window to workspace), `Super+v` (split
-direction), `Super+s` (tabs), `Super+Shift+c` (reload), `Print` (screenshot) and
-the laptop's volume and brightness keys. The terminal session cannot see those
-laptop keys, because cage has no key bindings.
+Only in Sway:
+
+| Shortcut | Action |
+| --- | --- |
+| `Super+Shift+1`-`9` | Send the window to a workspace |
+| `Super+Shift+a` `w` | Copy a screenshot of the screen (all) or the window |
+| `Super+Shift+s`, `Print` | Copy a screenshot of a region; this one needs the mouse |
+| `Super+Backspace` | Close notifications |
+| `Super+Shift+v`, `Super+s` | Split direction, tabs |
+| `Super+Shift+c` | Reload the configuration |
+
+The laptop's volume, brightness and keyboard light keys also work in Sway. The
+terminal session cannot see them, because cage has no key bindings.
+
+## Copy and paste
+
+| To | Press |
+| --- | --- |
+| Paste in a terminal | `Ctrl+Shift+v` |
+| Copy text you selected with the mouse | Nothing: selecting it copies it. `Ctrl+Shift+c` works too |
+| Copy without a mouse | `Super+y`, then see below |
+| Paste something you copied earlier | `Super+v`, choose it, `Enter` |
+| Copy, cut, paste in graphical apps | `Ctrl+c`, `Ctrl+x`, `Ctrl+v` |
+| Open a link on the screen | `Ctrl+Shift+o`, then the letters shown next to it |
+
+In a terminal, `Ctrl+c` stops the running program, so copying needs `Shift`.
+
+`Super+y` shows the output of the terminal and lets you move through it:
+
+1. Go to the start with the arrows, or search with `/`.
+2. Press `v` and move to select text, or `V` to select whole lines.
+3. Press `Enter` to copy. Without a selection, this copies the current line.
+
+`q` closes it without copying. It also works [over SSH](ssh.md), if your terminal
+accepts copied text (OSC 52).
+
+`Super+v` lists what you copied since you logged in. The list is kept in memory
+only. Anything you copy is in it, including passwords, unless the password
+manager marks them as secret. `cui-clipboard clear` empties it.
+
+In Sway, copied text stays available after you close the program it came from. In
+the terminal session this holds for text copied in the terminal, but not for text
+copied in a graphical app.
 
 ## Change them
 
@@ -70,8 +114,6 @@ The defaults are in `/usr/local/share/cui-linux/keys/default.conf`
 Zellij is locked at start. `Ctrl+g` unlocks it for less common work, and the
 bottom bar then shows the keys: `p` panes, `t` tabs, `r` resize, `s` scroll and
 search. `Ctrl+g` again locks it.
-
-Select text with the mouse to copy it. `Ctrl+Shift+v` pastes.
 
 ## Mouse
 

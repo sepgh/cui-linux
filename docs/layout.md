@@ -24,6 +24,7 @@
 | `cui-about` | This documentation, offline |
 | `cui-theme` | Choose, make and check themes |
 | `cui-keys` | List and load shortcuts |
+| `cui-copy`, `cui-clipboard` | [Copy with the keyboard, clipboard history](shortcuts.md#copy-and-paste) |
 | `cui-ssh` | [The session over SSH](ssh.md) |
 | `cui-screens` | [Screens and saved layouts](monitors.md) |
 | `cui-doctor` | [Health check](doctor.md) |

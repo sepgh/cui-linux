@@ -27,7 +27,8 @@ check() {
 		failures=$((failures + 1))
 	fi
 }
-guest() { $vm ssh "export XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0; $1"; }
+# No step takes longer than an install, so a longer one hangs.
+guest() { timeout 1200 $vm ssh "export XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0; $1"; }
 changes_nothing() { guest "cd cui-linux && sudo ./install.sh --$profile" | grep -x '==> Nothing to change'; }
 state_hash() { guest "sudo find /etc /usr/local /var/lib/dpkg/status /home/tester -not -path '*/cui-linux/*' -type f -exec sha256sum {} + | sort | sha256sum"; }
 
@@ -49,6 +50,16 @@ opened() { guest "for _ in \$(seq 40); do pgrep -u tester -f '^fzf .*$1' && slee
 closed() { guest "for _ in \$(seq 40); do pgrep -u tester -x fzf || exit 0; sleep 0.5; done; exit 1"; }
 welcome() { guest "for _ in \$(seq 20); do pgrep -u tester -f 'bash .*/[c]ui-welcome$' && exit; sleep 0.5; done; exit 1"; }
 no_welcome() { guest "! pgrep -u tester -f 'bash .*/[c]ui-welcome$'"; }
+# Three lines above the prompt is the last line of output.
+copy_line() {
+	$vm key meta_l-y
+	guest "for _ in \$(seq 20); do pgrep -u tester -x nvim && sleep 1 && exit; sleep 0.5; done; exit 1" >/dev/null || true
+	$vm key k
+	$vm key k
+	$vm key k
+	$vm key ret
+	sleep 2
+}
 focused() { guest "zellij --session $1 action list-clients | tail -n1 | grep -w '$2'"; }
 
 ssh_checks() {
@@ -121,6 +132,17 @@ sway_checks() {
 	check "Sway uses both screens" in_sway "swaymsg -t get_outputs --raw | jq -e 'map(select(.active)) | length == 2'"
 	$vm key meta_l-ret
 	sleep 2
+	$vm type "cat /tmp/line"
+	$vm key ret
+	sleep 1
+	copy_line
+	check "Super+y copies in Sway" in_sway "wl-paste | grep -x copied-by-keyboard"
+	in_sway "printf kept | timeout 1 wl-copy --foreground" || true
+	sleep 1
+	check "copied text outlives its program" in_sway "wl-paste | grep -x kept"
+	$vm key meta_l-shift-w
+	sleep 2
+	check "a window screenshot needs no mouse" in_sway "wl-paste --list-types | grep -x image/png"
 	$vm key meta_l-shift-dot
 	sleep 1
 	check "Super+Shift+. sends a window to the next screen" on_screen Virtual-2 '.focused'
@@ -225,6 +247,24 @@ for process in cage foot zellij btop yazi pipewire wireplumber; do
 done
 check "D-Bus services see the display" guest "systemctl --user show-environment | grep -x WAYLAND_DISPLAY=wayland-0"
 check "clipboard round trip" guest "echo smoke | wl-copy >/dev/null 2>&1; timeout 5 wl-paste | grep -x smoke"
+guest "echo copied-by-keyboard > /tmp/line"
+$vm type "cat /tmp/line"
+$vm key ret
+sleep 1
+copy_line
+check "Super+y copies without a mouse" guest "timeout 5 wl-paste | grep -x copied-by-keyboard"
+guest "echo newer | cui-clipboard copy"
+$vm type "echo "
+$vm key meta_l-v
+opened "[c]lipboard" >/dev/null || true
+$vm key down
+$vm key ret
+sleep 2
+$vm type " | tee /tmp/pasted"
+$vm key ret
+sleep 1
+check "Super+v pastes an older copy" guest "grep -x 'copied-by-keyboard' /tmp/pasted"
+check "clipboard history is not on the disk" guest "! test -e ~/.cache/cliphist"
 check "palette lists tools" guest "cui-palette --list | grep -F 'tool:Files'"
 $vm shot "$out/smoke-$profile.png"
 for _ in 1 2 3 4 5; do $vm mouse 40 -30; done

@@ -30,6 +30,10 @@ if [[ $mode != inside-cage ]]; then
 	# shellcheck source=/dev/null
 	[[ ! -r $XDG_CONFIG_HOME/cui/env ]] || . "$XDG_CONFIG_HOME/cui/env"
 fi
+if [[ $mode != inside-cage && -n ${XDG_RUNTIME_DIR:-} ]]; then
+	# The clipboard history of an earlier login can outlive it.
+	rm -rf -- "${XDG_RUNTIME_DIR:?}/cui-clipboard"
+fi
 mkdir -p "$XDG_STATE_HOME/cui"
 log=$XDG_STATE_HOME/cui/session.log
 

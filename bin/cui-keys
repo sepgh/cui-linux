@@ -55,6 +55,15 @@ move-down|Move pane down|MovePane "Down";|move down
 move-up|Move pane up|MovePane "Up";|move up
 move-right|Move pane right|MovePane "Right";|move right
 fullscreen|Fullscreen|ToggleFocusFullscreen;|fullscreen
+grow-left|Grow to the left|Resize "Increase Left";|resize grow left 60px
+grow-down|Grow downwards|Resize "Increase Down";|resize grow down 60px
+grow-up|Grow upwards|Resize "Increase Up";|resize grow up 60px
+grow-right|Grow to the right|Resize "Increase Right";|resize grow right 60px
+next-window|Next pane or window|FocusNextPane;|exec cui-keys next-window
+scroll-up|Scroll up (foot does this in Sway)|PageScrollUp; SwitchToMode "Locked";|
+scroll-down|Scroll down (foot does this in Sway)|PageScrollDown; SwitchToMode "Locked";|
+copy|Select and copy text with the keyboard|EditScrollback;|
+clipboard|Clipboard history|pane:cui-clipboard|pane:cui-clipboard
 float|Float or tile|TogglePaneEmbedOrFloating;|floating toggle
 close|Close|CloseFocus;|kill
 new-tab|New tab / next empty workspace|NewTab;|exec cui-keys empty-workspace
@@ -72,7 +81,10 @@ tabbed|Tabbed layout (Sway)||layout toggle tabbed split
 screen-next|Go to the next screen (Sway)||exec cui-screens next
 screen-send|Send window to the next screen (Sway)||exec cui-screens send
 screen-send-workspace|Send workspace to the next screen (Sway)||exec cui-screens send-workspace
-screenshot|Copy a screenshot of a region (Sway)||exec cui-osd screenshot
+screenshot|Copy a screenshot of a region, with the mouse (Sway)||exec cui-osd screenshot
+screenshot-window|Copy a screenshot of the window (Sway)||exec cui-osd screenshot-window
+screenshot-screen|Copy a screenshot of the screen (Sway)||exec cui-osd screenshot-screen
+dismiss|Close notifications (Sway)||exec makoctl dismiss --all
 ACTIONS
 	local n
 	for n in 1 2 3 4 5 6 7 8 9; do
@@ -286,6 +298,14 @@ actions)
 	;;
 check) validate && echo "Shortcuts are valid" ;;
 apply) apply ;;
+next-window)
+	# Every window on this workspace in turn, floating ones too.
+	id=$(swaymsg -t get_tree | jq -r '
+		first(.. | select(.type? == "workspace" and ([.. | .focused?] | any)))
+		| [.. | select(.pid? != null)] | (map(.focused) | index(true) // -1) as $at
+		| if length > 0 then .[($at + 1) % length].id else empty end')
+	[[ -z $id ]] || swaymsg -q "[con_id=$id] focus"
+	;;
 empty-workspace)
 	n=1
 	used=$(swaymsg -t get_workspaces | jq -r '.[].num')

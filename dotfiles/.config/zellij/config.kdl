@@ -6,7 +6,9 @@ theme "cui"
 
 default_mode "locked"
 default_layout "home"
-copy_command "wl-copy"
+copy_command "cui-clipboard copy"
+// Super+y: select and copy with the keyboard.
+scrollback_editor "/usr/local/bin/cui-copy"
 
 // One session per login. It ends with the login, so a later login never
 // inherits a stale display.

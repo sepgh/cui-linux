@@ -115,6 +115,9 @@ key, or `Command` on a Mac. Sway starts with an empty screen, so begin with
 | `Super+/` | See every shortcut |
 | `Super+r` | Read about cui-linux, offline |
 | `Super+t` | Change the theme |
+| `Ctrl+Shift+v` | Paste in a terminal |
+| `Super+y` | Select and copy text with the keyboard |
+| `Super+v` | Paste something copied before |
 | `Super+h j k l` | Move between panes |
 | `Super+Return` | Open a terminal |
 | `Super+Escape` | Lock the screen |

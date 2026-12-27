@@ -1,0 +1,101 @@
+#!/usr/bin/env bash
+# Clipboard history. It also keeps copied text after the program it came from is
+# closed, which Wayland does not. The history is in memory and ends at logout.
+set -euo pipefail
+
+DIR=${XDG_RUNTIME_DIR:-/run/user/$UID}/cui-clipboard
+# cliphist keeps its file in the cache directory, which would be on the disk.
+export XDG_CACHE_HOME=$DIR
+
+usage() {
+	cat <<USAGE
+Usage: cui-clipboard         choose something you copied before, and paste it
+       cui-clipboard clear   forget everything, and empty the clipboard
+       cui-clipboard copy    copy standard input, and record it
+       cui-clipboard watch   record copies made anywhere; Sway starts this
+USAGE
+}
+
+# wl-copy stays in the background to serve the text. Without its own output, a
+# caller that waits for the end of the output, such as ssh, would wait forever.
+offer() { setsid wl-copy >/dev/null 2>&1; }
+
+newest() { cliphist list 2>/dev/null | sed -n 1p; }
+
+# Runs at every change of the clipboard, with the new content as input.
+store() {
+	case ${CLIPBOARD_STATE:-data} in
+	data)
+		rm -f -- "${DIR:?}/secret"
+		cliphist store
+		;;
+	sensitive) : >"$DIR/secret" ;; # from a password manager: never recorded
+	nil)
+		# The program that owned the text was closed. Offer the text again, but
+		# leave the clipboard empty if a password manager has just cleared it.
+		if [[ -e $DIR/secret ]]; then
+			rm -f -- "${DIR:?}/secret"
+			return
+		fi
+		local last
+		last=$(newest)
+		[[ -z $last ]] || cliphist decode <<<"$last" | offer
+		;;
+	esac
+}
+
+# The terminal session cannot watch the clipboard, because cage has no support
+# for that. Zellij and cui-copy copy through this instead.
+copy() {
+	local text=$DIR/new.$$
+	cat >"$text"
+	cliphist store <"$text" || true
+	offer <"$text"
+	rm -f -- "${text:?}"
+}
+
+# Press the paste shortcut in the window that has the focus after this one closes.
+paste() {
+	local app=foot
+	sleep 0.4
+	if [[ -n ${SWAYSOCK:-} ]]; then
+		app=$(swaymsg -t get_tree | jq -r '.. | select(.focused? == true) | .app_id // "x11"')
+	fi
+	case $app in
+	foot | cui-float) wtype -M ctrl -M shift -k v -m shift -m ctrl ;;
+	*) wtype -M ctrl -k v -m ctrl ;;
+	esac
+}
+
+choose() {
+	local entry
+	entry=$(cliphist list | fzf --no-sort --delimiter='\t' --with-nth=2.. --prompt='clipboard ❯ ' \
+		--header='Enter: paste   Esc: close' \
+		--preview='cliphist decode {1} | head -c 4000' --preview-window=down,40%,wrap) || return 0
+	cliphist decode <<<"$entry" | offer
+	setsid --fork "$0" paste >/dev/null 2>&1 </dev/null
+}
+
+if [[ ${1:-} != -h && ${1:-} != --help && ${1:-} != help && -z ${WAYLAND_DISPLAY:-} ]]; then
+	echo "cui-clipboard: the clipboard history is only available on the computer's own screen" >&2
+	[[ ! -t 0 ]] || read -rsn1 -t 5 || true
+	exit 1
+fi
+mkdir -p "$DIR"
+chmod 700 "$DIR"
+case ${1:-} in
+"") choose ;;
+watch) exec wl-paste --watch "$0" store ;;
+store) store ;;
+copy) copy ;;
+paste) paste ;;
+clear)
+	rm -f -- "${DIR:?}/cliphist/db"
+	wl-copy --clear
+	;;
+-h | --help | help) usage ;;
+*)
+	usage >&2
+	exit 2
+	;;
+esac

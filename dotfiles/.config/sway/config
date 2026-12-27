@@ -24,13 +24,6 @@ floating_modifier Mod4 normal
 
 # Keys without a terminal equivalent. Everything else is in cui-keys.
 bindsym Mod4+Shift+c reload
-bindsym Mod4+v split toggle
-bindsym Mod4+s layout toggle tabbed split
-bindsym Mod4+Shift+1 move container to workspace number 1
-bindsym Mod4+Shift+2 move container to workspace number 2
-bindsym Mod4+Shift+3 move container to workspace number 3
-bindsym Mod4+Shift+4 move container to workspace number 4
-bindsym Mod4+Shift+5 move container to workspace number 5
 bindsym Print exec cui-osd screenshot
 bindsym --locked XF86MonBrightnessUp exec cui-osd brightness-up
 bindsym --locked XF86MonBrightnessDown exec cui-osd brightness-down
@@ -65,6 +58,7 @@ exec mako --config ~/.config/cui/theme/mako
 exec lxpolkit
 # Applies the screen layouts saved with cui-screens.
 exec cui-screens restore
+exec cui-clipboard watch
 exec cui-welcome first
 
 # Debian's snippet here exports the display to D-Bus and systemd user services.

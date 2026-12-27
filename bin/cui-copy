@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Select and copy terminal output with the keyboard.
+# Usage: cui-copy FILE       show FILE and copy from it; Zellij runs this
+#        cui-copy --window   the same for text on standard input, in a new
+#                            window; foot runs this
+set -euo pipefail
+
+if [[ ${1:-} == --window ]]; then
+	if [[ ${XDG_CURRENT_DESKTOP:-} == cage ]]; then
+		# The whole screen is one terminal here. Ask Zellij for the focused pane.
+		cat >/dev/null
+		exec zellij --session home action edit-scrollback
+	fi
+	file=$(mktemp "${XDG_RUNTIME_DIR:-/tmp}/cui-copy.XXXXXX")
+	trap 'rm -f -- "${file:?}"' EXIT
+	cat >"$file"
+	foot --app-id=cui-float --title=Copy "$0" "$file"
+	exit
+fi
+
+file=${!#}
+[[ -r $file ]] || {
+	echo "usage: cui-copy FILE | --window" >&2
+	exit 2
+}
+out=$(mktemp "${XDG_RUNTIME_DIR:-/tmp}/cui-copied.XXXXXX")
+trap 'rm -f -- "${out:?}"' EXIT
+
+export CUI_COPY_OUT=$out
+nvim -R -n -i NONE -c 'lua
+	vim.o.number, vim.o.relativenumber, vim.o.signcolumn = false, false, "no"
+	vim.o.clipboard, vim.o.wrap = "", true
+	vim.o.statusline = " COPY  v select  V lines  Enter copy  / find  q close%<"
+	local function copy(keys)
+		return function()
+			vim.cmd("normal! " .. keys)
+			vim.fn.writefile(vim.fn.getreg("z", 1, true), vim.env.CUI_COPY_OUT, "b")
+			vim.cmd("qall!")
+		end
+	end
+	for _, key in ipairs({ "<CR>", "y" }) do
+		vim.keymap.set("x", key, copy([["zy]]), { nowait = true })
+		vim.keymap.set("n", key, copy([["zyy]]), { nowait = true })
+	end
+	for _, key in ipairs({ "q", "<Esc>" }) do
+		vim.keymap.set("n", key, "<cmd>qall!<cr>", { nowait = true })
+	end
+	vim.fn.cursor(math.max(vim.fn.prevnonblank("$"), 1), 1)' -- "$file"
+
+[[ -s $out ]] || exit 0
+if [[ -n ${WAYLAND_DISPLAY:-} ]]; then
+	cui-clipboard copy <"$out"
+else
+	# Over SSH: hand the text to the terminal where the user sits.
+	printf '\e]52;c;%s\a' "$(base64 -w0 <"$out")"
+	sleep 0.2
+fi

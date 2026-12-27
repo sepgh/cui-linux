@@ -28,6 +28,8 @@ wlr-randr
 foot
 libgl1-mesa-dri
 wl-clipboard
+cliphist
+wtype
 xdg-utils
 libglib2.0-bin
 

@@ -58,6 +58,10 @@ show() {
 	key shortcuts "Search all shortcuts"
 	key about "Read about cui-linux"
 	echo
+	row "Ctrl+Shift+c, v" "Copy and paste in a terminal"
+	key copy "Select and copy text with the keyboard"
+	if command -v cliphist >/dev/null; then key clipboard "Paste something copied before"; fi
+	echo
 	row "Super+arrows" "Move between windows"
 	key close "Close a window"
 	key fullscreen "Fullscreen"

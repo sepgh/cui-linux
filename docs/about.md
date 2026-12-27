@@ -9,6 +9,9 @@ search away.
 Press `Super+Space`, type what you want, press `Enter`. That one shortcut finds
 every tool, setting and app. `Super` is the Windows key, or `Command` on a Mac.
 
+`Ctrl+Shift+v` pastes in a terminal, `Super+y` copies text without a mouse, and
+`Super+v` shows what you copied before.
+
 `Super+/` lists all the other shortcuts, and `Super+t` changes the colors of
 everything at once.
 
