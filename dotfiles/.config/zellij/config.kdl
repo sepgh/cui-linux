@@ -1,5 +1,5 @@
 // Zellij starts locked, so programs inside panes receive every key except
-// Ctrl+g (unlock) and the shortcuts from cui-keys. The "cui" preset and theme
+// Ctrl+g (the leader) and the shortcuts from cui-keys. The "cui" preset and theme
 // are generated files: change them with cui-keys and cui-theme.
 keybinds preset="cui"
 theme "cui"

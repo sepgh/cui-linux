@@ -13,7 +13,8 @@ Usage: cui-ssh                    open the session here, or return to it
        cui-ssh autostart on|off   open it at every interactive SSH login here
        cui-ssh stop               end the session and everything in it
 
-Ctrl+g, o, d leaves the session running. Set CUI_SSH_COLORS=0 to keep the
+Close the terminal to leave the session running, or press Ctrl+g twice, then o
+and d. Where Super does not arrive, press Ctrl+g and then the key. Set CUI_SSH_COLORS=0 to keep the
 colors of your own terminal.
 USAGE
 }

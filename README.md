@@ -124,6 +124,9 @@ key, or `Command` on a Mac. Sway starts with an empty screen, so begin with
 
 ![Command palette](docs/screenshots/palette.png)
 
+Over SSH from Windows or macOS, press `Ctrl+g` and then the key, instead of
+`Super` and the key.
+
 To set your own shortcuts, edit `~/.config/cui/keys.conf` and run
 `cui-keys apply`. See [Shortcuts](docs/shortcuts.md).
 

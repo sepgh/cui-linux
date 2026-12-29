@@ -14,6 +14,7 @@ USAGE
 }
 
 declare -A CHORD
+SUPER=Super+
 load_chords() {
 	local action chord
 	while IFS=$'\t' read -r action chord; do
@@ -22,6 +23,13 @@ load_chords() {
 		# The first shortcut of an action is its main one.
 		[[ -n ${CHORD[$action]:-} ]] || CHORD[$action]=$chord
 	done < <(cui-keys chords)
+	# Over SSH, the computer in front of the user often keeps Super for itself.
+	if [[ ${ZELLIJ_SESSION_NAME:-} == ssh && -n ${CHORD[leader]:-} ]]; then
+		SUPER="${CHORD[leader]} "
+		for action in "${!CHORD[@]}"; do
+			CHORD[$action]=${CHORD[$action]/#Super+/$SUPER}
+		done
+	fi
 }
 
 row() { printf '  \e[1;34m%-16s\e[0m %s\n' "$1" "$2"; }
@@ -32,7 +40,7 @@ key() { [[ -z ${CHORD[$1]:-} ]] || row "${CHORD[$1]}" "$2"; }
 super_key() {
 	local vendor=
 	if [[ ${ZELLIJ_SESSION_NAME:-} == ssh ]]; then
-		echo "Super is the Windows or Command key. If your terminal keeps it: Alt+Space."
+		echo "Press ${CHORD[leader]:-Super}, let go, then press the second key."
 		return
 	fi
 	[[ ! -r /sys/class/dmi/id/sys_vendor ]] || vendor=$(</sys/class/dmi/id/sys_vendor)
@@ -62,11 +70,11 @@ show() {
 	key copy "Select and copy text with the keyboard"
 	if command -v cliphist >/dev/null; then key clipboard "Paste something copied before"; fi
 	echo
-	row "Super+arrows" "Move between windows"
+	row "${SUPER}arrows" "Move between windows"
 	key close "Close a window"
 	key fullscreen "Fullscreen"
 	if [[ ${ZELLIJ_SESSION_NAME:-} == ssh ]]; then
-		row "Ctrl+g, o, d" "Leave, and keep everything running"
+		row "Close terminal" "Leave, and keep everything running"
 	else
 		key power "Lock, sleep, restart, power off"
 	fi

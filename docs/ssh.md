@@ -10,7 +10,7 @@ open, even after the connection dropped.
 
 | To | Do |
 | --- | --- |
-| Leave and keep everything running | Close the terminal, or press `Ctrl+g`, `o`, `d` |
+| Leave and keep everything running | Close the terminal, or press `Ctrl+g` twice, then `o` and `d` |
 | End the session | `cui-ssh stop` |
 | Open it at every SSH login | `cui-ssh autostart on` (`off` to undo) |
 | Log in once without it | `ssh -t you@computer CUI_NO_AUTOSTART=1 bash -l` |
@@ -21,6 +21,35 @@ normal shell.
 
 This session is separate from the one on the computer's own screen. Do not start
 plain `zellij` over SSH: it would join the session on that screen.
+
+## Shortcuts without Super
+
+Press `Ctrl+g`, let go, then press the key you would press with `Super`:
+
+| At the computer | From any terminal |
+| --- | --- |
+| `Super+Space` | `Ctrl+g`, then `Space` |
+| `Super+Left` | `Ctrl+g`, then `Left` |
+| `Super+t` | `Ctrl+g`, then `t` |
+| `Super+Shift+Left` | `Ctrl+g`, then `Shift+Left` |
+
+The border of the pane changes color while it waits for the second key. `Esc`
+cancels. Your own `Super` shortcuts from `keys.conf` work the same way.
+
+- `Ctrl+g` and then `Shift+g` sends a real `Ctrl+g` to the program. If you are
+  sitting at another computer with cui-linux, that also reaches the session there:
+  `Ctrl+g`, `Shift+g`, then the key.
+- To resize in several steps, press `Ctrl+g` twice, then `r` and the arrows. `Esc`
+  ends it.
+- The lock shortcut has no such form, because `Esc` cancels.
+
+`Ctrl+g` was chosen because the default settings of Windows Terminal, GNOME
+Terminal, kitty, Alacritty, WezTerm and Ghostty leave it alone, and VS Code passes
+it on to its terminal. If something on your computer does use it, choose another
+leader in `keys.conf`:
+
+    Ctrl+g = none
+    Ctrl+b = leader
 
 ## On a server
 
@@ -33,11 +62,8 @@ during its installation (or `sudo apt install openssh-server`).
 
 ## What depends on your terminal
 
-- **Shortcuts.** `Alt+Space` opens the palette in most terminals. `Super`
-  shortcuts arrive only if your terminal supports the kitty keyboard protocol
-  (foot, kitty, Ghostty, WezTerm and others) and your desktop does not use the
-  key itself. Otherwise add `Alt` shortcuts in
-  [`keys.conf`](shortcuts.md#change-them).
+- **Shortcuts.** `Super` shortcuts often act on the computer in front of you
+  instead, for example in Windows. Use the [leader](#shortcuts-without-super).
 - **Icons.** They need a Nerd Font on the computer where you sit.
 - **Colors.** Your terminal takes on the theme and gets its own colors back
   afterwards. If the connection drops, run `reset` or open a new window.

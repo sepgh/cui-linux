@@ -4,6 +4,11 @@ Every shortcut uses the `Super` (Windows) key. Terminal programs do not use it,
 so nothing is taken away from Neovim, Yazi, btop or the shell. The same list
 works in the terminal session and in Sway.
 
+If `Super` does not arrive, as is common over SSH from Windows or macOS, press
+`Ctrl+g`, let go, and press the key alone: `Ctrl+g` and then `Space` opens the
+palette. See [Shortcuts without Super](ssh.md#shortcuts-without-super). In Sway
+itself this is not available, because it would take `Ctrl+g` from every app.
+
 The welcome at the first login shows the most useful ones; `cui-welcome` opens it
 again. Press `Super+/` at any time to search the shortcuts that are active now.
 
@@ -111,9 +116,9 @@ The defaults are in `/usr/local/share/cui-linux/keys/default.conf`
 
 ## Zellij
 
-Zellij is locked at start. `Ctrl+g` unlocks it for less common work, and the
-bottom bar then shows the keys: `p` panes, `t` tabs, `r` resize, `s` scroll and
-search. `Ctrl+g` again locks it.
+Zellij is locked at start, so programs receive every other key. `Ctrl+g` twice
+unlocks it for less common work, and the bottom bar then shows the keys: `p`
+panes, `t` tabs, `r` resize, `s` scroll and search. `Esc` locks it again.
 
 ## Mouse
 

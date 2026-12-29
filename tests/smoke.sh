@@ -80,6 +80,16 @@ ssh_checks() {
 	sleep 8
 	check "mouse click over SSH moves the focus" focused ssh yazi
 	wait $!
+	# The leader: plain bytes, as terminals without any special support send them.
+	terminal 11 '\a\e[D' cui-ssh &
+	sleep 8
+	check "Ctrl+g, Left moves the focus over SSH" focused ssh btop
+	wait $!
+	terminal 13 '\a ' cui-ssh &
+	sleep 6
+	check "Ctrl+g, Space opens the palette over SSH" opened "[T]ype to search"
+	wait $!
+	guest "pkill -x fzf"
 	guest "cui-ssh autostart on"
 	terminal 9 ''
 	check "autostart opens the session at login" grep -F Zellij "$out/terminal.log"
@@ -321,6 +331,15 @@ sleep 2
 $vm key meta_l-w
 sleep 2
 check "custom shortcut runs" guest "test -e /tmp/custom-key"
+guest "rm /tmp/custom-key"
+$vm key ctrl-g
+$vm key w
+sleep 2
+check "custom shortcut works after the leader" guest "test -e /tmp/custom-key"
+$vm type "echo still-typing > /tmp/typed"
+$vm key ret
+sleep 1
+check "the leader ends after one key" guest "test -e /tmp/typed"
 check "bad shortcut is refused" guest "echo 'Super+w = nonsense' >> ~/.config/cui/keys.conf; ! cui-keys apply"
 guest "sed -i '/^Super+w/d' ~/.config/cui/keys.conf; cui-theme apply aurora; cui-keys apply"
 echo "Waiting for the session to settle before measuring memory"

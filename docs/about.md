@@ -24,7 +24,8 @@ Press `F3` at the login screen to choose:
 - **Sway**: windows side by side, for browsers and other graphical apps. It
   starts with an empty screen. It is there if you installed with `--gui`.
 
-`cui-ssh` opens the terminal workspace from another computer.
+`cui-ssh` opens the terminal workspace from another computer. There, press
+`Ctrl+g` and then the key, instead of `Super` and the key.
 
 ## What is inside
 

@@ -32,6 +32,8 @@ actions() {
 palette|Command palette|pane:cui-palette|pane:cui-palette
 shortcuts|Keyboard shortcuts|pane:cui-keys|pane:cui-keys
 about|About cui-linux|pane:cui-about|pane:cui-about
+leader|Leader: then the key of any Super shortcut|SwitchToMode "Tmux";|
+send-ctrl-g|Send Ctrl+g to the program|Write 7;|
 terminal|New terminal|NewPane;|exec foot
 files|File manager|pane:yazi|pane:yazi
 editor|Neovim|pane:nvim|pane:nvim
@@ -222,15 +224,17 @@ zellij_action() {
 	echo "            }"
 }
 
-render_zellij() {
-	local chord action arg target title
-	echo "// $MARKER"
-	# Start from Zellij's own preset, but keep its Alt shortcuts out of locked
-	# mode so that they reach the shell and Neovim.
-	zellij setup --dump-keybinds unlock-first |
-		sed -e 's/^    name ".*"/    name "cui"/' -e 's/shared_among "normal" "locked"/shared_among "normal"/' |
-		awk '/^keybinds \{/ {inside = 1} inside && /^}/ {exit} {print}'
-	echo "    locked {"
+# The shortcut without Super, as pressed after the leader. Fails for shortcuts
+# that have no Super, and for Escape, which leaves the leader again.
+after_leader() {
+	[[ $1 == Super+* && $1 != Super+Escape ]] || return 1
+	zellij_chord "${1#Super+}"
+}
+
+# render_mode MODE: the shortcuts as they are, or as pressed after the leader.
+render_mode() {
+	local mode=$1 chord action arg target title key
+	echo "    $mode {"
 	while IFS=$'\t' read -r chord action arg; do
 		title=${ABOUT[$action]:-$arg}
 		case $action in
@@ -239,14 +243,39 @@ render_zellij() {
 		*) target=${ZELLIJ[$action]} ;;
 		esac
 		[[ -n $target ]] || continue
-		echo "        bind $(kdl_string "$(zellij_chord "$chord")") {"
+		key=$(zellij_chord "$chord")
+		if [[ $mode == tmux ]]; then
+			if [[ $action == leader ]]; then
+				target='SwitchToMode "Normal";'
+			else
+				key=$(after_leader "$chord") || continue
+			fi
+		fi
+		echo "        bind $(kdl_string "$key") {"
 		case $target in
 		pane:* | osd:*) zellij_action "${target%%:*}" "${target#*:}" "$title" ;;
 		*) echo "            $target" ;;
 		esac
+		[[ $mode != tmux || $action == leader ]] || echo '            SwitchToMode "Locked";'
 		echo "        }"
 	done < <(bindings)
+	[[ $mode != tmux ]] || echo '        bind "Esc" { SwitchToMode "Locked"; }'
 	echo "    }"
+}
+
+render_zellij() {
+	echo "// $MARKER"
+	# Start from Zellij's own preset, but keep its Alt shortcuts out of locked
+	# mode so that they reach the shell and Neovim.
+	# Its unlock key moves behind the leader, whose mode (Zellij calls it Tmux) gets
+	# none of the shared shortcuts, so that only those below work there.
+	zellij setup --dump-keybinds unlock-first |
+		sed -e '/bind "{unlock}" { SwitchToMode "Normal"; }/d' \
+			-e '/shared_except/s/"locked"/"locked" "tmux"/' \
+			-e 's/^    name ".*"/    name "cui"/' -e 's/shared_among "normal" "locked"/shared_among "normal"/' |
+		awk '/^keybinds \{/ {inside = 1} inside && /^}/ {exit} {print}'
+	render_mode locked
+	render_mode tmux
 	echo "}"
 	zellij setup --dump-keybinds unlock-first | awk '/^mousebinds \{/ {inside = 1} inside {print}'
 }
@@ -288,7 +317,7 @@ apply() {
 
 load_actions
 case ${1:-} in
-"") list | fzf --prompt='shortcuts ❯ ' --header="Change them in ${MINE/#$HOME/\~}   Esc: close" --bind=enter:abort || true ;;
+"") list | fzf --prompt='shortcuts ❯ ' --header="Over SSH: Ctrl+g, then the key without Super   Change: ${MINE/#$HOME/\~}" --bind=enter:abort || true ;;
 list) list ;;
 chords) bindings | awk -F '\t' '{print $2 "\t" $1}' ;; # used by cui-welcome
 actions)
